@@ -1,0 +1,82 @@
+// omarchy-lite: Omarchy-style keys for niri + DankMaterialShell.
+// Included last from config.kdl, so these win over the DMS defaults.
+binds {
+    // Windows
+    Mod+W repeat=false hotkey-overlay-title="Close Window" { close-window; }
+    Mod+T hotkey-overlay-title="Toggle Floating" { toggle-window-floating; }
+    Mod+F hotkey-overlay-title="Full Screen" { fullscreen-window; }
+    Mod+Alt+F hotkey-overlay-title="Full Width" { maximize-column; }
+    Mod+G hotkey-overlay-title="Toggle Tabbed Column" { toggle-column-tabbed-display; }
+
+    // Apps. ol-app jumps to the window if it's open and launches it if not
+    Mod+Return hotkey-overlay-title="Terminal" { spawn "ghostty"; }
+    Mod+Shift+B hotkey-overlay-title="Browser" { spawn-sh "gtk-launch \"$(xdg-settings get default-web-browser)\""; }
+    Mod+Shift+F hotkey-overlay-title="Files" { spawn "nautilus" "--new-window"; }
+    Mod+Shift+N hotkey-overlay-title="VS Code" { spawn-sh "~/.local/bin/ol-app code"; }
+    Mod+Shift+M hotkey-overlay-title="Feishin" { spawn-sh "~/.local/bin/ol-app feishin"; }
+    Mod+Alt+G hotkey-overlay-title="Steam" { spawn-sh "~/.local/bin/ol-app steam"; }
+
+    // Web apps without tabs
+    Mod+Shift+A hotkey-overlay-title="ChatGPT" { spawn-sh "~/.local/bin/ol-webapp open https://chatgpt.com"; }
+    Mod+Shift+Y hotkey-overlay-title="YouTube" { spawn-sh "~/.local/bin/ol-webapp open https://youtube.com"; }
+    Mod+Shift+Alt+G hotkey-overlay-title="WhatsApp" { spawn-sh "~/.local/bin/ol-webapp open https://web.whatsapp.com"; }
+
+    // TUIs
+    Mod+Shift+T hotkey-overlay-title="Activity (btop)" { spawn "ghostty" "--class=org.omarchylite.tui" "-e" "btop"; }
+    Mod+Shift+D hotkey-overlay-title="Docker (lazydocker)" { spawn "ghostty" "--class=org.omarchylite.tui" "-e" "lazydocker"; }
+    Mod+Shift+G hotkey-overlay-title="Git (lazygit)" { spawn "ghostty" "--class=org.omarchylite.tui" "-e" "lazygit"; }
+    Mod+Ctrl+A hotkey-overlay-title="Audio (wiremix)" { spawn "ghostty" "--class=org.omarchylite.tui" "-e" "wiremix"; }
+    Mod+Ctrl+B hotkey-overlay-title="Bluetooth (bluetui)" { spawn "ghostty" "--class=org.omarchylite.tui" "-e" "bluetui"; }
+
+    // Themes
+    Mod+Shift+Ctrl+Space hotkey-overlay-title="Pick Theme" { spawn-sh "ghostty --class=org.omarchylite.tui -e ~/.local/bin/ol-theme"; }
+
+    // Sound
+    Mod+XF86AudioMute allow-when-locked=true hotkey-overlay-title="Next Audio Output" { spawn "dms" "ipc" "call" "audio" "cycleoutput"; }
+    Shift+XF86AudioMute allow-when-locked=true { spawn "dms" "ipc" "call" "audio" "cycleoutput"; }
+    Alt+XF86AudioRaiseVolume allow-when-locked=true { spawn "dms" "ipc" "call" "audio" "increment" "1"; }
+    Alt+XF86AudioLowerVolume allow-when-locked=true { spawn "dms" "ipc" "call" "audio" "decrement" "1"; }
+    Alt+XF86AudioPlay allow-when-locked=true { spawn "dms" "ipc" "call" "mpris" "next"; }
+    Alt+Shift+XF86AudioPlay allow-when-locked=true { spawn "dms" "ipc" "call" "mpris" "previous"; }
+}
+
+// TUIs open as a floating window
+window-rule {
+    match app-id=r#"^org\.omarchylite\.tui$"#
+    open-floating true
+    default-column-width { proportion 0.6; }
+    default-window-height { proportion 0.7; }
+}
+
+// Steam pop-ups go to the corner instead of the middle of the screen
+window-rule {
+    match app-id="steam" title=r#"^notificationtoasts_\d+_desktop$"#
+    default-floating-position x=10 y=10 relative-to="bottom-right"
+}
+
+// Omarchy-style borders: thin, square, in the theme's accent colour
+prefer-no-csd
+layout {
+    gaps 10
+    focus-ring { off; }
+    border {
+        on
+        width 2
+    }
+}
+window-rule {
+    geometry-corner-radius 0
+    clip-to-geometry true
+    draw-border-with-background false
+}
+
+// US Mac keyboard: right Cmd (or right Option) is AltGr, so right Cmd+3 is £
+input {
+    keyboard {
+        xkb {
+            layout "us"
+            variant "mac"
+            options "lv3:rwin_switch"
+        }
+    }
+}

@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# ol-theme            pick a theme from a list
+# ol-theme NAME       apply a theme
+# ol-theme next|list|current
+set -euo pipefail
+themes="${XDG_DATA_HOME:-$HOME/.local/share}/omarchy-lite/themes"
+active="${XDG_CONFIG_HOME:-$HOME/.config}/dms/omarchy-lite-theme.json"
+state="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy-lite/theme"
+
+list() { for f in "$themes"/*.json; do basename "$f" .json; done; }
+current() { cat "$state" 2>/dev/null || true; }
+
+case "${1:-}" in
+  list) list; exit ;;
+  current) current; exit ;;
+  -h|--help) sed -n '2,4s/^# //p' "$0"; exit ;;
+  next)
+    name=$(list | awk -v c="$(current)" 'NR==1{f=$0} hit{print; done=1; exit} $0==c{hit=1} END{if(!done)print f}') ;;
+  "") name=$(list | fzf --prompt='Theme > ' --height=100% --reverse) || exit 0 ;;
+  *) name=$1 ;;
+esac
+
+if ! list | grep -xF -- "$name" >/dev/null; then
+  echo "No theme called '$name'. Run: ol-theme list" >&2
+  exit 1
+fi
+src="$themes/$name.json"
+mode=$(jq -r .mode "$src")
+mkdir -p "$(dirname "$active")" "$(dirname "$state")"
+printf "%-4096s" "$(<"$src")" | dd of="$active" bs=4096 iflag=fullblock conv=notrunc status=none
+echo "$name" > "$state"
+
+# Ghostty: exact Omarchy terminal colours, used if you set `theme = omarchy-lite`
+gt="${XDG_CONFIG_HOME:-$HOME/.config}/ghostty/themes/omarchy-lite"
+mkdir -p "$(dirname "$gt")"
+jq -r '.[.mode] | "background = \(.background)\nforeground = \(.surfaceText)\ncursor-color = \(.primary)\nselection-background = \(.primaryContainer)\nselection-foreground = \(.surfaceText)", (.terminalColors | to_entries[] | "palette = \(.key)=\(.value)")' "$src" > "$gt"
+
+if command -v dms >/dev/null; then dms ipc call theme "$mode" >/dev/null 2>&1 || true; fi
+echo "Theme: $name ($mode)"
+
+# Themes with their own cheatsheet wallpaper bring it along
+pics="$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Pictures")"
+for w in "$pics/omarchy-wallpapers/$name"/*-cheatsheet.jpg; do
+  if [[ -f "$w" ]]; then "$(dirname "$(readlink -f "$0")")/ol-wall" "$w" 2>/dev/null || true; break; fi
+done

@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# ol-app NAME   focus NAME's window in niri if it is open, otherwise launch it
+set -euo pipefail
+[[ -n "${1:-}" ]] || { echo "Usage: ol-app NAME (e.g. ol-app feishin)" >&2; exit 1; }
+name=${1,,}
+id=$(niri msg --json windows 2>/dev/null | jq -r --arg n "$name" \
+  'first(.[] | select((.app_id // "") | ascii_downcase | . == $n or endswith("." + $n)) | .id) // empty' || true)
+if [[ -n "$id" ]]; then exec niri msg action focus-window --id "$id"; fi
+
+IFS=: read -ra dirs <<< "${XDG_DATA_HOME:-$HOME/.local/share}:$HOME/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+shopt -s nullglob nocaseglob
+for d in "${dirs[@]}"; do
+  for f in "$d/applications/"*; do
+    b=$(basename "$f"); l=${b,,}
+    if [[ "$l" == "$name.desktop" || "$l" == *".$name.desktop" ]]; then exec gtk-launch "$b"; fi
+  done
+done
+if command -v "$name" >/dev/null; then exec "$name"; fi
+if command -v notify-send >/dev/null; then notify-send "ol-app" "Couldn't find an app called $1"; fi
+echo "Couldn't find an app called $1" >&2
+exit 1
