@@ -13,7 +13,7 @@ if has zsh; then check "zsh syntax: shell/omarchy-lite.sh" zsh -n shell/omarchy-
 if has shellcheck; then check "shellcheck" shellcheck -S warning -e SC2336 -s bash "${scripts[@]}"; else skip "shellcheck (not installed)"; fi
 
 python_ok() { python3 -c 'import ast,sys; [ast.parse(open(f).read(), f) for f in sys.argv[1:]]' "$@"; }
-check "python syntax" python_ok bin/ol-zen tools/*.py tests/*.py tests/container/*.py
+check "python syntax" python_ok bin/nd-zen tools/*.py tests/*.py tests/container/*.py
 json_ok() { local f; for f in "$@"; do jq empty "$f" || { echo "$f"; return 1; }; done; }
 check "all JSON is valid" json_ok themes/*.json config/dms/cheatsheets/*.json config/zen/*.json
 
@@ -22,7 +22,7 @@ theme_ok() {
   want=$(jq -c '.[.mode] | keys' themes/tokyo-night.json)
   for f in themes/*.json; do
     jq -e --argjson want "$want" '(.mode == "dark" or .mode == "light") and (.[.mode] | keys == $want and (.terminalColors | length == 16))' "$f" >/dev/null || { echo "$f"; bad=1; }
-    # ol-theme always writes exactly 4096 bytes
+    # nd-theme always writes exactly 4096 bytes
     if (( $(wc -c < "$f") > 4096 )); then echo "$f is over 4096 bytes"; bad=1; fi
   done
   return $bad

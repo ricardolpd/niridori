@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# ol-wall          pick one of the current theme's wallpapers
-# ol-wall all      pick from every theme's
-# ol-wall next     next wallpaper for the current theme
-# ol-wall IMAGE    use any image
-# ol-wall get      download Omarchy's wallpapers (170 MB), and add the shortcuts where there is room
+# nd-wall          pick one of the current theme's wallpapers
+# nd-wall all      pick from every theme's
+# nd-wall next     next wallpaper for the current theme
+# nd-wall IMAGE    use any image
+# nd-wall get      download Omarchy's wallpapers (170 MB), and add the shortcuts where there is room
 set -euo pipefail
 state="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy-lite"
 pics="$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Pictures")"
@@ -19,30 +19,34 @@ case "${1:-}" in
     tmp=$(mktemp -d); trap 'rm -rf -- "${tmp:?}"' EXIT
     echo "Downloading from github.com/omacom/omarchy-themes-backgrounds..."
     git clone -q --depth 1 -c advice.detachedHead=false -b v2026.12.25 https://github.com/omacom/omarchy-themes-backgrounds "$tmp/get"
+    # No pictures with Omarchy's name on them. An older version of this command downloaded some
+    rm -f "${tmp:?}"/get/*/*omarchy* "${walls:?}"/*/omarchy.png "${walls:?}"/flexoki-light/2-omarchy.png \
+      "${walls:?}"/rose-pine/3-omarchy-plants.png "${walls:?}"/lumon/02-opinions-equally.jpg
     echo "Adding the shortcuts where there is room, this takes about a minute..."
     python3 "${XDG_DATA_HOME:-$HOME/.local/share}/omarchy-lite/cheatsheets.py" add "$tmp/get" "$walls"
     # Themes that were on their plain cheatsheet move to a picture
     for f in "$state/walls/"*; do
       if [[ -f "$f" && "$(cat "$f")" == */1-plain-cheatsheet.png ]]; then rm -f "$f"; fi
     done
-    if [[ -n "$theme" && "$(dms ipc call wallpaper get 2>/dev/null || true)" == "$walls/$theme/1-plain-cheatsheet.png" ]]; then
+    now=$(dms ipc call wallpaper get 2>/dev/null || true)
+    if [[ -n "$theme" && "$now" == "$walls"/* ]] && [[ "$now" == "$walls/$theme/1-plain-cheatsheet.png" || ! -f "$now" ]]; then
       img=$("$0" first "$theme"); "$0" "$img" >/dev/null || true
     fi
-    echo "Saved to $walls. Pick one with: ol-wall"; exit ;;
-  first) # used by ol-theme: a picture with the shortcuts, any picture, or the plain cheatsheet
+    echo "Saved to $walls. Pick one with: nd-wall"; exit ;;
+  first) # used by nd-theme: a picture with the shortcuts, any picture, or the plain cheatsheet
     list=$(images "$walls/${2:-$theme}"); plain=/1-plain-cheatsheet.png
     { grep -v "$plain\$" <<< "$list" | grep -- '-cheatsheet\.' || grep -v "$plain\$" <<< "$list" || printf '%s\n' "$list"; } | sed -n 1p; exit ;;
   next)
-    list=$(images "$walls/$theme"); [[ -n "$list" ]] || die "No wallpapers for $theme yet. Try: ol-wall get"
+    list=$(images "$walls/$theme"); [[ -n "$list" ]] || die "No wallpapers for $theme yet. Try: nd-wall get"
     img=$(awk -v c="$(cat "$state/wall" 2>/dev/null || true)" 'NR==1{f=$0} hit{print; d=1; exit} $0==c{hit=1} END{if(!d)print f}' <<< "$list") ;;
   ""|all)
     from="$walls/$theme"; if [[ "${1:-}" == all ]]; then from=$walls; fi
-    all=$(images "$from"); [[ -n "$all" ]] || die "No wallpapers for $theme yet. Try: ol-wall get"
+    all=$(images "$from"); [[ -n "$all" ]] || die "No wallpapers for $theme yet. Try: nd-wall get"
     rel=$(awk -v n="$(( ${#from} + 2 ))" '{print substr($0,n)}' <<< "$all" | fzf --prompt='Wallpaper > ' --height=100% --reverse) || exit 0
     img="$from/$rel" ;;
   *) img=$(readlink -f -- "$1"); [[ -f "$img" ]] || die "No such image: $1" ;;
 esac
 dms ipc call wallpaper set "$img" >/dev/null || die "Couldn't set it. Is DMS running?"
 mkdir -p "$state/walls"; printf '%s\n' "$img" > "$state/wall"
-if [[ -n "$theme" ]]; then printf '%s\n' "$img" > "$state/walls/$theme"; fi # ol-theme brings it back
+if [[ -n "$theme" ]]; then printf '%s\n' "$img" > "$state/walls/$theme"; fi # nd-theme brings it back
 echo "Wallpaper: $(basename "$img")"

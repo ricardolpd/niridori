@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# ol-keys         pick a cheatsheet from a list
-# ol-keys NAME    open a cheatsheet
-# ol-keys list    list their names
+# nd-keys         pick a cheatsheet from a list
+# nd-keys NAME    open a cheatsheet
+# nd-keys list    list their names
 set -euo pipefail
 sheets="${XDG_CONFIG_HOME:-$HOME/.config}/dms/cheatsheets"
 
@@ -22,14 +22,14 @@ case "${1:-}" in
   list) cut -f1 <<< "$table"; exit ;;
   -h|--help) sed -n '2,4s/^# //p' "$0"; exit ;;
   "")
-    title=$(cut -f2 <<< "$table" | dms dmenu --no-custom --freq-key ol-keys -p Cheatsheet) || exit 0
+    title=$(cut -f2 <<< "$table" | dms dmenu --no-custom --freq-key nd-keys -p Cheatsheet) || exit 0
     [[ -n "$title" ]] || exit 0
     name=$(awk -F'\t' -v t="$title" '$2==t{print $1; exit}' <<< "$table") ;;
   *) name=$1 ;;
 esac
 
 if ! cut -f1 <<< "$table" | grep -xF -- "$name" >/dev/null; then
-  echo "No cheatsheet called '$name'. Run: ol-keys list" >&2
+  echo "No cheatsheet called '$name'. Run: nd-keys list" >&2
   exit 1
 fi
 dms ipc call keybinds open "$name" >/dev/null

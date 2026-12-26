@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Redraw the cheatsheet wallpapers: python3 tools/cheatsheets.py [OUTPUT_DIR]
-ol-wall get runs it as: cheatsheets.py add PICTURES_DIR OUTPUT_DIR, which saves each
+nd-wall get runs it as: cheatsheets.py add PICTURES_DIR OUTPUT_DIR, which saves each
 theme's pictures as JPG, with a second copy showing the keys if there is a calm spot for them.
 
 Sumi Night's are drawn on its artwork, every other theme's on its background colour.

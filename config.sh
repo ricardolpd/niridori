@@ -15,7 +15,7 @@ niri="$conf/niri/config.kdl"
 dms="$conf/dms/settings.json"
 inc='include "omarchy-lite.kdl"'
 src='[ -f "${XDG_DATA_HOME:-$HOME/.local/share}/omarchy-lite/shell/omarchy-lite.sh" ] && . "${XDG_DATA_HOME:-$HOME/.local/share}/omarchy-lite/shell/omarchy-lite.sh" # omarchy-lite'
-cmds=(ol-theme ol-app ol-webapp ol-wall ol-keys ol-git ol-zen)
+cmds=(nd-theme nd-app nd-webapp nd-wall nd-keys nd-git nd-zen)
 
 session="${XDG_STATE_HOME:-$HOME/.local/state}/dms/session.json"
 
@@ -51,8 +51,8 @@ if [[ "${1:-}" == --uninstall ]]; then
   rm -f "${conf:?}/niri/omarchy-lite.kdl" "${conf:?}/dms/omarchy-lite-theme.json" "${conf:?}/ghostty/themes/omarchy-lite" "${conf:?}/environment.d/10-omarchy-lite.conf"
   for f in "$here"/config/dms/cheatsheets/*.json; do rm -f "${conf:?}/dms/cheatsheets/$(basename "$f")"; done
   rmdir "$conf/dms/cheatsheets" 2>/dev/null || true
-  for c in "${cmds[@]}"; do rm -f "${bin:?}/${c:?}"; done
-  rm -f "${share:?}/applications/ol-webapp-"*.desktop
+  for c in "${cmds[@]}"; do rm -f "${bin:?}/${c:?}" "${bin:?}/ol-${c#nd-}"; done
+  rm -f "${share:?}/applications/"{nd,ol}-webapp-*.desktop
   rm -f "${data:?}/themes/"*.json "${data:?}/icons/"*.png "${data:?}/shell/omarchy-lite.sh" "${data:?}/shell/starship.toml" "${data:?}/dms-before.json" "${data:?}/LICENSE" "${data:?}/cheatsheets.py" "${state:?}/theme" "${state:?}/wall" "${state:?}/walls/"*
   rmdir "$data/themes" "$data/icons" "$data/shell" "$data" "$state/walls" "$state" 2>/dev/null || true
   echo "Removed. Your own settings are still in niri/omarchy-lite-personal.kdl and the omarchy-lite folder in $conf, and your wallpapers in Pictures/omarchy-wallpapers. If your Ghostty config has 'theme = omarchy-lite', take that line out."
@@ -64,11 +64,11 @@ if [[ "${1:-}" == --zen-setup ]]; then
     mkdir -p "$conf/omarchy-lite"; cp "$here/config/zen/zen.example.json" "$zen"
     echo "Created $zen. Edit it and run this again to add your own."
   fi
-  exec "$here/bin/ol-zen" "$@"
+  exec "$here/bin/nd-zen" "$@"
 fi
 if [[ "${1:-}" == --vscode-setup ]]; then
   command -v code >/dev/null || { echo "VS Code isn't installed (no 'code' command)" >&2; exit 1; }
-  now=$("$bin/ol-theme" current 2>/dev/null || true)
+  now=$("$bin/nd-theme" current 2>/dev/null || true)
   [[ -n "$now" ]] || { echo "Run ./config.sh first" >&2; exit 1; }
   code --install-extension DankLinux.dms-theme
   bg=$(jq -r '.[.mode].background' "$data/themes/$now.json")
@@ -77,8 +77,8 @@ if [[ "${1:-}" == --vscode-setup ]]; then
     # DMS only writes the colours when the theme changes
     echo "Your desktop will change colour for a moment"
     other=gruvbox; if [[ "$now" == gruvbox ]]; then other=tokyo-night; fi
-    "$bin/ol-theme" "$other" >/dev/null; sleep 3
-    "$bin/ol-theme" "$now" >/dev/null; sleep 3
+    "$bin/nd-theme" "$other" >/dev/null; sleep 3
+    "$bin/nd-theme" "$now" >/dev/null; sleep 3
     has_colours || echo "DMS hasn't written the colours yet. Once you're logged in to niri, switch theme once."
   fi
   echo "In VS Code, press Ctrl+K Ctrl+T and choose 'Dynamic Base16 DankShell'. You only do this once."
@@ -98,6 +98,16 @@ cp -r "$here/themes" "$here/shell" "$here/LICENSE" "$here/tools/cheatsheets.py" 
 pics="$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Pictures")"
 mkdir -p "$pics/omarchy-wallpapers"; cp -r "$here/wallpapers/." "$pics/omarchy-wallpapers/"
 for c in "${cmds[@]}"; do install -m755 "$here/bin/$c" "$bin/$c"; done
+
+# The commands used to start with ol-. Your own shortcuts and web apps move to the new names too
+old='\bol-(theme|app|webapp|wall|keys|git|zen)\b'
+for f in "$conf"/niri/omarchy-lite{,-personal}.kdl "$conf"/dms/cheatsheets/*.json "$share"/applications/ol-webapp-*.desktop; do
+  if [[ -f "$f" ]] && grep -qE "$old" "$f"; then
+    sed -i --follow-symlinks -E "s/$old/nd-\1/g" "$f"; echo "Renamed ol- commands to nd- in $(basename "$f")"
+  fi
+done
+for f in "$share"/applications/ol-webapp-*.desktop; do if [[ -f "$f" ]]; then mv "$f" "${f/ol-webapp-/nd-webapp-}"; fi; done
+for c in "${cmds[@]}"; do rm -f "${bin:?}/ol-${c#nd-}"; done
 
 # Copies config/$1 into ~/.config. Your edited copy is kept unless --replace-config
 put_config() {
@@ -139,8 +149,8 @@ put_config environment.d/10-omarchy-lite.conf
 # DMS cheatsheets, shown with: dms ipc call keybinds toggle NAME
 for f in "$here"/config/dms/cheatsheets/*.json; do put_config "dms/cheatsheets/$(basename "$f")"; done
 
-# DMS: point it at the theme file that ol-theme writes
-"$bin/ol-theme" "$(cat "$state/theme" 2>/dev/null || echo tokyo-night)"
+# DMS: point it at the theme file that nd-theme writes
+"$bin/nd-theme" "$(cat "$state/theme" 2>/dev/null || echo tokyo-night)"
 [[ -s "$dms" ]] || echo '{}' > "$dms"
 if [[ $(jq -r '.customThemeFile // ""' "$dms") != *omarchy-lite-theme.json ]]; then
   jq 'with_entries(select(.key|IN("currentThemeName","customThemeFile","currentThemeCategory")))' "$dms" > "$data/dms-before.json"
@@ -154,16 +164,16 @@ if [[ ! -s "$session" ]] || jq -e 'has("dockPins") | not' "$session" >/dev/null;
   new=$(jq --argjson p "$(dock_pins)" '.dockPins = {dock: $p}' "$session"); printf '%s\n' "$new" > "$session"
 fi
 
-# First wallpaper, for when DMS isn't running yet and ol-theme can't set it
+# First wallpaper, for when DMS isn't running yet and nd-theme can't set it
 if [[ $(jq -r '.wallpaperPath // ""' "$session") == "" ]]; then
-  w=$("$bin/ol-wall" first)
+  w=$("$bin/nd-wall" first)
   if [[ -f "$w" ]]; then new=$(jq --arg w "$w" '.wallpaperPath = $w' "$session"); printf '%s\n' "$new" > "$session"; fi
 fi
 
 for rc in "$HOME/.zshrc" "$HOME/.bashrc"; do
   if [[ -f "$rc" ]] && ! grep -qF '# omarchy-lite' "$rc"; then printf '\n%s\n' "$src" >> "$rc"; fi
 done
-# Where ol-git looks for repos: asked once, and only when there is someone to answer
+# Where nd-git looks for repos: asked once, and only when there is someone to answer
 projects="$conf/omarchy-lite/projects-dir"
 if [[ ! -e "$projects" && -t 0 ]]; then
   def=$HOME; if [[ -d "$HOME/source" ]]; then def=$HOME/source; fi
