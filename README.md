@@ -1,16 +1,16 @@
-# Niri with Omarchy themes
+# niridori
 
-Omarchy's shell shortcuts, colour themes and key bindings for niri with
-DankMaterialShell (DMS, now packaged as dux-shell). No updater, and nothing
-from Omarchy running in the background.
+A niri desktop with DankMaterialShell (DMS, now packaged as dux-shell). Its colour
+themes, key bindings and shell shortcuts are adapted from Omarchy. It isn't
+affiliated with Omarchy, and nothing from Omarchy runs in the background.
 Made on CachyOS installed with GNOME, and works on Ubuntu too.
 
 ## Install
 
 For Arch (CachyOS) and Ubuntu 26.04 or later:
 
-    git clone https://github.com/ricardolpd/omarchy-lite.git
-    cd omarchy-lite
+    git clone https://github.com/ricardolpd/niridori.git
+    cd niridori
     ./install.sh
 
 It installs the packages (this part asks for sudo), then sets everything up. If
@@ -20,6 +20,9 @@ On Ubuntu, niri and DMS come from the DMS project's own PPA. lazydocker, wiremix
 and bluetui aren't in Ubuntu's repos, so install them from their own sites if you
 want them; Super+A has sound and Bluetooth without them. On both systems, k9s,
 VS Code, Feishin and Steam are up to you.
+
+This project used to be called omarchy-lite. The files and folders it installs still
+use that name, and its commands start with `ol-`.
 
 ### Zsh and Neovim
 
@@ -99,6 +102,18 @@ terminal, choose it in DMS Settings.
 None of them touch your own setup. The container tests need Docker or Podman and
 download a lot, so run those when `install.sh` changes. Logging in to niri, DMS's
 own setup questions and how things look still need trying by hand.
+
+## Contributing
+
+Contributions are welcome:
+
+1. Fork the repo and make a branch.
+2. Make your change and run `tests/run.sh`. If you changed `install.sh`, run
+   `tests/run.sh all` too.
+3. Open a pull request saying what it changes and why.
+
+Contributions are under the same MIT licence as the project. Only add themes or
+wallpapers whose licence allows it, and credit the author.
 
 ## Keys (Super+Shift+/ shows them all)
 
