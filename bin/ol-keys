@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# ol-keys         pick a cheatsheet from a list
+# ol-keys NAME    open a cheatsheet
+# ol-keys list    list their names
+set -euo pipefail
+sheets="${XDG_CONFIG_HOME:-$HOME/.config}/dms/cheatsheets"
+
+# NAME<tab>TITLE for each file, then the list DMS makes from the niri config
+all() {
+  local f
+  for f in "$sheets"/*.json; do
+    [[ -f "$f" ]] || continue
+    jq -r --arg n "$(basename "$f" .json)" '[$n, .title // $n] | @tsv' "$f" 2>/dev/null || echo "Skipping $f: not valid JSON" >&2
+  done
+  printf 'niri\tAll niri shortcuts\n'
+}
+
+# Read once: a pipe from all() that is closed early would end the script (pipefail)
+table=$(all)
+
+case "${1:-}" in
+  list) cut -f1 <<< "$table"; exit ;;
+  -h|--help) sed -n '2,4s/^# //p' "$0"; exit ;;
+  "")
+    title=$(cut -f2 <<< "$table" | dms dmenu --no-custom --freq-key ol-keys -p Cheatsheet) || exit 0
+    [[ -n "$title" ]] || exit 0
+    name=$(awk -F'\t' -v t="$title" '$2==t{print $1; exit}' <<< "$table") ;;
+  *) name=$1 ;;
+esac
+
+if ! cut -f1 <<< "$table" | grep -xF -- "$name" >/dev/null; then
+  echo "No cheatsheet called '$name'. Run: ol-keys list" >&2
+  exit 1
+fi
+dms ipc call keybinds open "$name" >/dev/null

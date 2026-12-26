@@ -1,99 +1,51 @@
 #!/usr/bin/env bash
-# ./install.sh              install for your user (no sudo, no system files)
-# ./install.sh --replace-config  same, but overwrite your live copies of config/ with this folder's
-# ./install.sh --uninstall  put everything back
+# ./install.sh   install the packages (Arch or Ubuntu, asks for sudo), then run ./config.sh
+# Any option goes straight to config.sh without installing packages: --replace-config, --zen-setup, --uninstall
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-share="${XDG_DATA_HOME:-$HOME/.local/share}"
-data="$share/omarchy-lite"
-conf="${XDG_CONFIG_HOME:-$HOME/.config}"
-state="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy-lite"
-bin="$HOME/.local/bin"
-niri="$conf/niri/config.kdl"
-dms="$conf/dms/settings.json"
-inc='include "omarchy-lite.kdl"'
-src='[ -f "${XDG_DATA_HOME:-$HOME/.local/share}/omarchy-lite/shell/omarchy-lite.sh" ] && . "${XDG_DATA_HOME:-$HOME/.local/share}/omarchy-lite/shell/omarchy-lite.sh" # omarchy-lite'
-cmds=(ol-theme ol-app ol-webapp ol-wall)
+if [[ "${1:-}" == -h || "${1:-}" == --help ]]; then sed -n '2,3s/^# //p' "$0"; exit; fi
+if [[ $# -gt 0 ]]; then exec "$here/config.sh" "$@"; fi
+if (( EUID == 0 )); then echo "Run this as your normal user, it calls sudo itself" >&2; exit 1; fi
 
-# Edits in place, so symlinked dotfiles stay symlinks
-drop_line() { [[ -f "$1" ]] || return 0; local t; t=$(grep -vF -- "$2" "$1" || true); printf '%s\n' "$t" > "$1"; }
+# In both distros' own repos, under the same name
+common=(niri ghostty git jq fzf bat eza zoxide ripgrep starship tmux neovim lazygit btop gum
+  fastfetch cava matugen xdg-desktop-portal-gnome xdg-desktop-portal-gtk)
+extra=()
 
-if [[ "${1:-}" == --uninstall ]]; then
-  command -v jq >/dev/null || { echo "Uninstalling needs jq" >&2; exit 1; }
-  drop_line "$niri" "$inc"
-  drop_line "$HOME/.zshrc" '# omarchy-lite'
-  drop_line "$HOME/.bashrc" '# omarchy-lite'
-  if [[ -f "$dms" ]] && [[ $(jq -r '.customThemeFile // ""' "$dms") == *omarchy-lite-theme.json ]]; then
-    old='{}'; if [[ -f "$data/dms-before.json" ]]; then old=$(cat "$data/dms-before.json"); fi
-    new=$(jq --argjson o "$old" 'del(.currentThemeName,.customThemeFile,.currentThemeCategory) + $o' "$dms"); printf '%s\n' "$new" > "$dms"
-  fi
-  rm -f "${conf:?}/niri/omarchy-lite.kdl" "${conf:?}/dms/omarchy-lite-theme.json" "${conf:?}/ghostty/themes/omarchy-lite"
-  for f in "$here"/config/dms/cheatsheets/*.json; do rm -f "${conf:?}/dms/cheatsheets/$(basename "$f")"; done
-  rmdir "$conf/dms/cheatsheets" 2>/dev/null || true
-  for c in "${cmds[@]}"; do rm -f "${bin:?}/${c:?}"; done
-  rm -f "${share:?}/applications/ol-webapp-"*.desktop
-  rm -f "${data:?}/themes/"*.json "${data:?}/icons/"*.png "${data:?}/shell/omarchy-lite.sh" "${data:?}/shell/starship.toml" "${data:?}/dms-before.json" "${data:?}/LICENSE" "${state:?}/theme" "${state:?}/wall"
-  rmdir "$data/themes" "$data/icons" "$data/shell" "$data" "$state" 2>/dev/null || true
-  echo "Removed. Your wallpapers are still in Pictures/omarchy-wallpapers. If your Ghostty config has 'theme = omarchy-lite', take that line out."
-  exit
-fi
-replace=0; if [[ "${1:-}" == --replace-config ]]; then replace=1; shift; fi
-[[ $# -eq 0 ]] || { sed -n '2,4s/^# //p' "$0"; exit 1; }
-
-missing=(); for c in niri dms jq fzf ghostty; do command -v "$c" >/dev/null || missing+=("$c"); done
-if (( ${#missing[@]} )); then echo "Install these first: ${missing[*]} (command is in README.md)" >&2; exit 1; fi
-if [[ ! -f "$niri" ]]; then
-  echo "No niri config yet. Run 'dms setup', choose niri and ghostty, then run this again." >&2; exit 1
-fi
-
-mkdir -p "$data" "$bin" "$conf/dms"
-cp -r "$here/themes" "$here/shell" "$here/LICENSE" "$data/"
-pics="$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Pictures")"
-mkdir -p "$pics/omarchy-wallpapers"; cp -r "$here/wallpapers/." "$pics/omarchy-wallpapers/"
-for c in "${cmds[@]}"; do install -m755 "$here/bin/$c" "$bin/$c"; done
-
-# Copies config/$1 into ~/.config. Your edited copy is kept unless --replace-config
-put_config() {
-  local from="$here/config/$1" to="$conf/$1"
-  if [[ ! -f "$to" ]]; then mkdir -p "$(dirname "$to")"; cp "$from" "$to"
-  elif cmp -s "$from" "$to"; then :
-  elif (( replace )); then
-    cp "$to" "$to.bak"; cp "$from" "$to"; replaced=1
-    echo "Replaced $1 (old one saved as $(basename "$to").bak)"
-  else echo "Keeping your existing $1. To use this folder's: ./install.sh --replace-config"; fi
-}
-
-# niri: one include line at the end, taken out again if niri rejects the result
-kdl="$conf/niri/omarchy-lite.kdl"; replaced=0
-put_config niri/omarchy-lite.kdl
-if ! grep -qF "$inc" "$niri"; then
-  cp "$niri" "$niri.before-omarchy-lite"
-  printf '\n%s\n' "$inc" >> "$niri"
-fi
-if ! niri validate -c "$niri"; then
-  if (( replaced )); then
-    cp "$kdl.bak" "$kdl"
-    if niri validate -c "$niri" >/dev/null 2>&1; then
-      echo "niri didn't accept this folder's omarchy-lite.kdl, so I put your old one back." >&2; exit 1
+. /etc/os-release
+case " ${ID:-} ${ID_LIKE:-} " in
+  *" arch "*)
+    sudo pacman -Syu --needed "${common[@]}" dux-shell xwayland-satellite qt6-multimedia-ffmpeg \
+      ttf-jetbrains-mono-nerd python fd tldr chromium lazydocker wiremix bluetui ;;
+  *" ubuntu "*)
+    if [[ "$ID" == ubuntu && "$(printf '%s\n' 26.04 "$VERSION_ID" | sort -V | head -1)" != 26.04 ]]; then
+      echo "This needs Ubuntu 26.04 or later, you have $VERSION_ID" >&2; exit 1
     fi
-  fi
-  drop_line "$niri" "$inc"
-  echo "niri didn't accept the shortcuts, so I took them out again. The rest of your config is unchanged." >&2; exit 1
+    sudo apt-get update
+    sudo apt-get install -y software-properties-common
+    # niri and DMS come from the DMS project's own PPA
+    sudo add-apt-repository -y ppa:duxlabs/dux-repo
+    sudo add-apt-repository -y ppa:duxlabs/dms
+    sudo apt-get update
+    sudo apt-get install "${common[@]}" dms fd-find tealdeer chromium-browser
+    extra=(lazydocker wiremix bluetui) ;;
+  *)
+    echo "I only know Arch and Ubuntu, not ${PRETTY_NAME:-this system}." >&2
+    echo "Install the packages listed in this script yourself, then run ./config.sh" >&2; exit 1 ;;
+esac
+
+systemctl --user add-wants niri.service dms ||
+  echo "Couldn't make DMS start with niri. Later, run: systemctl --user add-wants niri.service dms" >&2
+
+if [[ ! -f "${XDG_CONFIG_HOME:-$HOME/.config}/niri/config.kdl" ]]; then
+  echo "Next, DMS creates your niri config. Choose niri and ghostty."
+  dms setup
 fi
+"$here/config.sh"
 
-# DMS cheatsheets, shown with: dms ipc call keybinds toggle NAME
-for f in "$here"/config/dms/cheatsheets/*.json; do put_config "dms/cheatsheets/$(basename "$f")"; done
-
-# DMS: point it at the theme file that ol-theme writes
-"$bin/ol-theme" "$(cat "$state/theme" 2>/dev/null || echo tokyo-night)"
-[[ -s "$dms" ]] || echo '{}' > "$dms"
-if [[ $(jq -r '.customThemeFile // ""' "$dms") != *omarchy-lite-theme.json ]]; then
-  jq 'with_entries(select(.key|IN("currentThemeName","customThemeFile","currentThemeCategory")))' "$dms" > "$data/dms-before.json"
-  new=$(jq --arg f "$conf/dms/omarchy-lite-theme.json" '.currentThemeName="custom" | .currentThemeCategory="custom" | .customThemeFile=$f' "$dms")
-  printf '%s\n' "$new" > "$dms"
-fi
-
-for rc in "$HOME/.zshrc" "$HOME/.bashrc"; do
-  if [[ -f "$rc" ]] && ! grep -qF '# omarchy-lite' "$rc"; then printf '\n%s\n' "$src" >> "$rc"; fi
+for c in "${extra[@]}" k9s code feishin steam; do
+  command -v "$c" >/dev/null || missing+=("$c")
 done
-echo "Done. Log out, pick Niri on the login screen, and press Super+Shift+/ to see every shortcut."
+if [[ -n "${missing[*]:-}" ]]; then
+  echo "Not installed, so their shortcuts won't work yet: ${missing[*]}"
+fi

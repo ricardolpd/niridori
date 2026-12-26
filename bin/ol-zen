@@ -1,0 +1,191 @@
+#!/usr/bin/env python3
+"""ol-zen             add the containers, spaces and link rules in ~/.config/omarchy-lite/zen.json to Zen
+ol-zen --dry-run   only show what it would add
+ol-zen --profile DIR   use this Zen profile instead of the default one
+
+It only adds what is missing, never changes or removes anything, and backs up first.
+Zen must be closed.
+"""
+import argparse
+import configparser
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+import uuid
+from pathlib import Path
+
+MAGIC = b"mozLz40\0"
+CONTAINERS, SPACES, ROUTES = "containers.json", "zen-sessions.jsonlz4", "zen-space-routing.jsonlz4"
+
+
+def die(message):
+    sys.exit(f"ol-zen: {message}")
+
+
+def unpack(raw):
+    """Mozilla's lz4 format: magic, size, then one lz4 block."""
+    if raw[:8] != MAGIC:
+        die("unexpected file format, nothing changed")
+    size, src, out, i = int.from_bytes(raw[8:12], "little"), raw[12:], bytearray(), 0
+
+    def length(n):
+        nonlocal i
+        if n == 15:
+            while True:
+                n += src[i]
+                i += 1
+                if src[i - 1] != 255:
+                    break
+        return n
+
+    while i < len(src):
+        token = src[i]
+        i += 1
+        n = length(token >> 4)
+        out += src[i:i + n]
+        i += n
+        if i >= len(src):
+            break
+        offset = src[i] | src[i + 1] << 8
+        i += 2
+        for _ in range(length(token & 15) + 4):
+            out.append(out[-offset])
+    if len(out) != size:
+        die("couldn't read Zen's file, nothing changed")
+    return json.loads(out)
+
+
+def pack(data):
+    """The same format, stored without compressing. Zen compresses it on its next save."""
+    body = json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode()
+    n = len(body)
+    head = bytes([n << 4]) if n < 15 else b"\xf0" + b"\xff" * ((n - 15) // 255) + bytes([(n - 15) % 255])
+    return MAGIC + n.to_bytes(4, "little") + head + body
+
+
+def find_profile():
+    home = Path.home()
+    config = Path(os.environ.get("XDG_CONFIG_HOME") or home / ".config")
+    flatpak = home / ".var/app/app.zen_browser.zen"
+    for root in (config / "zen", home / ".zen", flatpak / "config/zen", flatpak / ".zen"):
+        ini = configparser.ConfigParser(interpolation=None)
+        if not ini.read(root / "profiles.ini"):
+            continue
+        paths = [ini[s]["Default"] for s in ini.sections() if s.startswith("Install") and "Default" in ini[s]]
+        paths += [ini[s]["Path"] for s in ini.sections() if s.startswith("Profile") and ini[s].get("Default") == "1"]
+        for path in paths:
+            if (root / path).is_dir():
+                return root / path
+    die("no Zen profile found. Open Zen once, finish its welcome screens, close it and try again")
+
+
+def is_running(profile):
+    lock = profile / "lock"
+    if lock.is_symlink():
+        try:
+            os.kill(int(os.readlink(lock).rsplit("+", 1)[1]), 0)
+            return True
+        except (ValueError, IndexError, ProcessLookupError):
+            pass
+        except PermissionError:
+            return True
+    return False
+
+
+def any_zen():
+    return any(subprocess.run(["pgrep", "-x", n], stdout=subprocess.DEVNULL).returncode == 0 for n in ("zen", "zen-bin"))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--profile", type=Path)
+    args = parser.parse_args()
+
+    config = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "omarchy-lite/zen.json"
+    try:
+        want = json.loads(config.read_text())
+    except FileNotFoundError:
+        die(f"{config} is missing. ./config.sh --zen-setup creates it")
+    except json.JSONDecodeError as e:
+        die(f"{config} has a mistake: {e}")
+
+    profile = args.profile or find_profile()
+    if not args.dry_run and (is_running(profile) or (not args.profile and any_zen())):
+        die("Zen is open. Close it completely and try again")
+    if not (profile / SPACES).exists() or not (profile / CONTAINERS).exists():
+        die("this Zen profile has no spaces yet. Open Zen once, finish its welcome screens, close it and try again")
+
+    containers = json.loads((profile / CONTAINERS).read_text())
+    session = unpack((profile / SPACES).read_bytes())
+    routing = unpack((profile / ROUTES).read_bytes()) if (profile / ROUTES).exists() else {}
+    if not session.get("spaces"):
+        die("this Zen profile has no spaces yet. Open Zen once, finish its welcome screens, close it and try again")
+    added = {CONTAINERS: [], SPACES: [], ROUTES: []}
+
+    ids = {c["name"].lower(): c["userContextId"] for c in containers["identities"] if c.get("public") and c.get("name")}
+    for c in want.get("containers", []):
+        if c["name"].lower() in ids:
+            continue
+        new = max([containers.get("lastUserContextId", 0)] +
+                  [i["userContextId"] for i in containers["identities"] if i.get("public")]) + 1
+        containers["lastUserContextId"] = ids[c["name"].lower()] = new
+        containers["identities"].append({"userContextId": new, "public": True, "icon": c.get("icon", "circle"),
+                                         "color": c.get("color", "blue"), "name": c["name"]})
+        added[CONTAINERS].append(f"container {c['name']}")
+
+    spaces = {s["name"].lower(): s["uuid"] for s in session["spaces"] if s.get("name")}
+    for s in want.get("spaces", []):
+        if s["name"].lower() in spaces:
+            continue
+        container = s.get("container")
+        if container and container.lower() not in ids:
+            die(f"space {s['name']} uses container {container}, which isn't in {config}")
+        new = spaces[s["name"].lower()] = "{%s}" % uuid.uuid4()
+        session["spaces"].append({"uuid": new, "name": s["name"], "icon": s.get("icon"),
+                                  "theme": {"type": "gradient", "gradientColors": [], "opacity": 0.5, "texture": 0},
+                                  "containerTabId": ids[container.lower()] if container else 0,
+                                  "hasCollapsedPinnedTabs": False})
+        added[SPACES].append(f"space {s['name']}")
+
+    routes = routing.setdefault("routes", [])
+    routing.setdefault("defaultRouteExternal", "most-recent-space")
+    have = {r.get("reference", "").lower() for r in routes}
+    for r in want.get("routes", []):
+        if r["contains"].lower() in have:
+            continue
+        if r["space"].lower() not in spaces:
+            die(f"the rule for {r['contains']} uses space {r['space']}, which doesn't exist")
+        have.add(r["contains"].lower())
+        routes.append({"id": str(uuid.uuid4()), "reference": r["contains"],
+                       "openIn": spaces[r["space"].lower()], "matchType": "contains"})
+        added[ROUTES].append(f"rule {r['contains']} -> {r['space']}")
+
+    changes = [line for lines in added.values() for line in lines]
+    if not changes:
+        print("Zen already has everything in", config)
+        return
+    print("\n".join(("Would add " if args.dry_run else "Adding ") + c for c in changes))
+    if args.dry_run:
+        return
+
+    backup = profile / f"omarchy-lite-backup-{time.strftime('%Y%m%d-%H%M%S')}"
+    backup.mkdir()
+    for name in added:
+        if (profile / name).exists():
+            shutil.copy2(profile / name, backup / name)
+    data = {CONTAINERS: json.dumps(containers, ensure_ascii=False).encode(), SPACES: pack(session), ROUTES: pack(routing)}
+    for name, lines in added.items():
+        if lines:
+            tmp = profile / f"{name}.ol-tmp"
+            tmp.touch(0o600)
+            tmp.write_bytes(data[name])
+            os.replace(tmp, profile / name)
+    print("Done. Open Zen to see them. The old files are in", backup)
+
+
+if __name__ == "__main__":
+    main()

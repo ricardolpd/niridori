@@ -2,7 +2,7 @@
 // Included last from config.kdl, so these win over the DMS defaults.
 binds {
     // Cheatsheets
-    Mod+Slash hotkey-overlay-title="Neovim Cheatsheet" { spawn "dms" "ipc" "call" "keybinds" "toggle" "nvim"; }
+    Mod+Slash hotkey-overlay-title="Cheatsheets" { spawn-sh "~/.local/bin/ol-keys"; }
     Mod+Alt+Slash hotkey-overlay-title="Desktop Cheatsheet" { spawn "dms" "ipc" "call" "keybinds" "toggle" "desktop"; }
 
     // Windows
@@ -17,21 +17,20 @@ binds {
     Mod+Shift+B hotkey-overlay-title="Browser" { spawn-sh "gtk-launch \"$(xdg-settings get default-web-browser)\""; }
     Mod+Shift+F hotkey-overlay-title="Files" { spawn "nautilus" "--new-window"; }
     Mod+Shift+N hotkey-overlay-title="VS Code" { spawn-sh "~/.local/bin/ol-app code"; }
-    Mod+Shift+J hotkey-overlay-title="VS Code (jars)" { spawn-sh "code ~/source/personal/jars"; }
     Mod+Shift+M hotkey-overlay-title="Feishin" { spawn-sh "~/.local/bin/ol-app feishin"; }
     Mod+Alt+G hotkey-overlay-title="Steam" { spawn-sh "~/.local/bin/ol-app steam"; }
 
-    // Web, in Zen. Its space routing rules pick the space and container
-    Mod+Shift+A hotkey-overlay-title="Claude" { spawn-sh "zen-browser https://claude.ai; ~/.local/bin/ol-app zen"; }
-    Mod+Shift+Y hotkey-overlay-title="YouTube" { spawn-sh "zen-browser https://youtube.com; ~/.local/bin/ol-app zen"; }
-    Mod+Shift+Alt+G hotkey-overlay-title="WhatsApp" { spawn-sh "~/.local/bin/ol-app zen; sleep 0.6; wtype -M ctrl l -m ctrl; sleep 0.2; wtype '% whatsapp'; sleep 0.8; wtype -s 200 -k Down -s 300 -k Return -s 200"; }
+    // Web apps without tabs
+    Mod+Shift+A hotkey-overlay-title="Claude" { spawn-sh "~/.local/bin/ol-webapp open https://claude.ai"; }
+    Mod+Shift+Y hotkey-overlay-title="YouTube" { spawn-sh "~/.local/bin/ol-webapp open https://youtube.com"; }
+    Mod+Shift+Alt+G hotkey-overlay-title="WhatsApp" { spawn-sh "~/.local/bin/ol-webapp open https://web.whatsapp.com"; }
 
 
     // TUIs
     Mod+Shift+T hotkey-overlay-title="Activity (btop)" { spawn "ghostty" "--class=org.omarchylite.tui" "-e" "btop"; }
     Mod+Shift+D hotkey-overlay-title="Docker (lazydocker)" { spawn "ghostty" "--class=org.omarchylite.tui" "-e" "lazydocker"; }
     Mod+Shift+K hotkey-overlay-title="K9s" { spawn "ghostty" "--class=org.omarchylite.tui" "-e" "k9s"; }
-    Mod+Shift+G hotkey-overlay-title="Git (lazygit)" { spawn "ghostty" "--class=org.omarchylite.tui" "-e" "bash" "-c" "r=$(fd -H -t d --prune '^\\.git$' ~/source -x dirname | sort | fzf --prompt='Repo > ') && lazygit -p \"$r\""; }
+    Mod+Shift+G hotkey-overlay-title="Git (lazygit)" { spawn-sh "ghostty --class=org.omarchylite.tui -e ~/.local/bin/ol-git"; }
     Mod+Ctrl+A hotkey-overlay-title="Audio (wiremix)" { spawn "ghostty" "--class=org.omarchylite.tui" "-e" "wiremix"; }
     Mod+Ctrl+B hotkey-overlay-title="Bluetooth (bluetui)" { spawn "ghostty" "--class=org.omarchylite.tui" "-e" "bluetui"; }
 
@@ -79,13 +78,5 @@ window-rule {
     draw-border-with-background false
 }
 
-// US Mac keyboard: right Cmd (or right Option) is AltGr, so right Cmd+3 is £
-input {
-    keyboard {
-        xkb {
-            layout "us"
-            variant "mac"
-            options "lv3:rwin_switch"
-        }
-    }
-}
+// Your own shortcuts and keyboard layout. Last, so they win over everything above
+include optional=true "omarchy-lite-personal.kdl"

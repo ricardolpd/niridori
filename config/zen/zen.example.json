@@ -1,0 +1,16 @@
+{
+  "containers": [
+    {"name": "google", "icon": "fingerprint", "color": "blue"},
+    {"name": "whatsapp", "icon": "fingerprint", "color": "green"}
+  ],
+  "spaces": [
+    {"name": "Google", "icon": "🔍", "container": "google"},
+    {"name": "WhatsApp", "icon": "💬", "container": "whatsapp"}
+  ],
+  "routes": [
+    {"contains": "youtube.com", "space": "Google"},
+    {"contains": "google.com", "space": "Google"},
+    {"contains": "gmail.com", "space": "Google"},
+    {"contains": "web.whatsapp.com", "space": "WhatsApp"}
+  ]
+}

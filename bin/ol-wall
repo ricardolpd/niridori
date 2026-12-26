@@ -14,7 +14,7 @@ images() { if [[ -d "$1" ]]; then find "$1" -type f \( -iname '*.jpg' -o -iname 
 case "${1:-}" in
   -h|--help) sed -n '2,5s/^# //p' "$0"; exit ;;
   get)
-    command -v git >/dev/null || die "This needs git: sudo pacman -S git"
+    command -v git >/dev/null || die "This needs git"
     tmp=$(mktemp -d)
     echo "Downloading from github.com/basecamp/omarchy (v3.8.0)..."
     git clone -q --depth 1 -c advice.detachedHead=false -b v3.8.0 --filter=blob:none --sparse https://github.com/basecamp/omarchy "$tmp/omarchy"

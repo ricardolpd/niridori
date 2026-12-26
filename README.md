@@ -1,36 +1,67 @@
 # Niri with Omarchy themes
 
 Omarchy's shell shortcuts, colour themes and key bindings for niri with
-DankMaterialShell (DMS, now packaged as dux-shell). Installs for your user only: no sudo, no updater, and
-nothing from Omarchy running in the background.
-This script assumes cachy OS installed with gnome :).
+DankMaterialShell (DMS, now packaged as dux-shell). No updater, and nothing
+from Omarchy running in the background.
+Made on CachyOS installed with GNOME, and works on Ubuntu too.
 
 ## Install
 
-1. Packages:
+For Arch (CachyOS) and Ubuntu 26.04 or later:
 
-       sudo pacman -Syu --needed niri dux-shell xwayland-satellite \
-         xdg-desktop-portal-gnome xdg-desktop-portal-gtk qt6-multimedia-ffmpeg cava \
-         matugen starship ttf-jetbrains-mono-nerd ghostty tmux neovim \
-         lazygit lazydocker btop wiremix bluetui \
-         eza bat fzf zoxide ripgrep fd jq gum tldr fastfetch chromium wtype
-       systemctl --user add-wants niri.service dms
+    git clone https://github.com/ricardolpd/omarchy-lite.git
+    cd omarchy-lite
+    ./install.sh
 
-2. Run `dms setup` and choose niri and ghostty.
-3. In this folder, run `./install.sh`.
-4. Log out and pick Niri on the login screen.
+It installs the packages (this part asks for sudo), then sets everything up. If
+DMS asks, choose niri and ghostty. Then log out and pick Niri on the login screen.
+
+On Ubuntu, niri and DMS come from the DMS project's own PPA. lazydocker, wiremix
+and bluetui aren't in Ubuntu's repos, so install them from their own sites if you
+want them; Super+A has sound and Bluetooth without them. On both systems, k9s,
+VS Code, Feishin and Steam are up to you.
+
+### config.sh
+
+`install.sh` installs the packages and then runs `config.sh`, which sets everything up
+for your user, without sudo. After changing something here, `config.sh` is the one to run.
+
+| Command | Does |
+|---|---|
+| `./config.sh` | Sets everything up. Keeps your live niri shortcuts and cheatsheets if they differ from this folder's |
+| `./config.sh --replace-config` | The same, but replaces those with this folder's. Each old file is saved next to it as `.bak` |
+| `./config.sh --zen-setup` | Only adds spaces, containers and link rules to Zen (see below) |
+| `./config.sh --zen-setup --dry-run` | Shows what that would add, without changing Zen |
+| `./config.sh --zen-setup --profile DIR` | Uses that Zen profile instead of the default one |
+| `./config.sh --uninstall` | Takes the setup out again. Keeps the packages, your own shortcuts, your wallpapers and anything added to Zen |
+
+The first run also asks where your git projects are, for `ol-git`. None of them touch
+your own shortcuts file once it exists.
+
+### Zen browser (optional)
+
+Zen can keep Google and WhatsApp in their own spaces, each with its own logins, and
+open their links there. Open Zen once, close it, then:
+
+    ./config.sh --zen-setup --dry-run   # only show what it would add
+    ./config.sh --zen-setup
+
+It only adds what's missing and backs up the files it touches. The first run creates
+`~/.config/omarchy-lite/zen.json`; edit that for your own spaces and links, and run it
+again. Zen has no official way to do this, so a Zen update could break it. Tested
+with Zen 1.28.
+
+### Terminal colours
 
 For exact Omarchy terminal colours, put `theme = omarchy-lite` in your Ghostty
 config, in place of any other `theme` line. Ctrl+Shift+, reloads Ghostty after a
 theme change.
 
-Undo everything with `./install.sh --uninstall`.
-
 ## Keys (Super+Shift+/ shows them all)
 
 | Keys | Does |
 |---|---|
-| Super+/ | Neovim (LazyVim) cheatsheet |
+| Super+/ | Pick a cheatsheet: desktop, kubectl, Neovim (LazyVim), all niri keys |
 | Super+Alt+/ | Desktop cheatsheet, the same list as on the wallpapers |
 | Super+Return / Space | Terminal / app launcher |
 | Super+Left, Right | Next window, carrying on to the next screen |
@@ -38,33 +69,32 @@ Undo everything with `./install.sh --uninstall`.
 | Super+Alt+F | Full width |
 | Super+Shift+B, F, N, M | Browser, files, VS Code, Feishin |
 | Super+Alt+G | Steam |
-| Super+Shift+J | VS Code in `~/source/personal/jars` |
-| Super+Shift+A, Y | Claude, YouTube (new tab in Zen) |
-| Super+Shift+Alt+G | WhatsApp (finds the open tab in Zen) |
-| Super+Shift+T, D, G | btop, lazydocker, lazygit |
+| Super+Shift+A, Y | Claude, YouTube |
+| Super+Shift+Alt+G | WhatsApp |
+| Super+Shift+T, D, G, K | btop, lazydocker, lazygit, k9s |
 | Super+Ctrl+A, B | Sound, Bluetooth |
 | Super+Shift+Ctrl+Space | Pick a theme |
 | Super+Mute or Shift+Mute | Next audio output |
 | Alt+Volume | Volume in 1% steps |
 
-To change them, edit `config/niri/omarchy-lite.kdl` in this folder, then run
-`./install.sh --replace-config`. Your previous file is saved next to the live one
-as `omarchy-lite.kdl.bak`. Plain `./install.sh` never overwrites the live file.
+**Your own shortcuts** go in `~/.config/niri/omarchy-lite-personal.kdl`. The first
+install creates it with examples and nothing changes it after that. It wins over
+the keys above and isn't part of this repo, so keep your own backup.
+
+To change the shared keys, edit `config/niri/omarchy-lite.kdl` in this folder, then run
+`./config.sh --replace-config`. Your previous file is saved next to the live one
+as `omarchy-lite.kdl.bak`. Plain `./config.sh` never overwrites the live file.
 
 Pop-up cheatsheets are the JSON files in `config/dms/cheatsheets/`. Add another
-there, install it the same way, and open it with
-`dms ipc call keybinds toggle NAME`.
+there, install it the same way, and Super+/ lists it. For one of your own, put it
+straight in `~/.config/dms/cheatsheets/`.
 
 The cheatsheet wallpapers are drawn from `desktop.json` in that folder. After
 editing it, run `python3 tools/cheatsheets.py`, then
-`./install.sh --replace-config`.
+`./config.sh --replace-config`.
 
-The Claude, YouTube and WhatsApp keys need Zen (`zen-browser`), which is not in
-the package list above.
-
-The keyboard is set to US Mac, with right Cmd or right Option as AltGr: +3 is £,
-+Shift+2 is €. For another keyboard, change the `input` block in
-`config/niri/omarchy-lite.kdl`.
+For a US Mac keyboard, or another layout, use the `input` block in your personal
+file.
 
 ## Commands
 
@@ -72,6 +102,8 @@ The keyboard is set to US Mac, with right Cmd or right Option as AltGr: +3 is £
 |---|---|
 | `ol-theme [name, next, list]` | Switch theme |
 | `ol-wall [next, IMAGE, get]` | Change wallpaper; `get` downloads Omarchy 3.8's |
+| `ol-git [DIR]` | Pick a repo and open lazygit. The installer asks for your projects folder and saves it in `~/.config/omarchy-lite/projects-dir` |
+| `ol-keys [NAME, list]` | Pick or open a cheatsheet |
 | `ol-webapp add "Name" URL` | Add a web app to the launcher |
 | `ol-app NAME` | Jump to an app, or launch it |
 | `ff`, `eff` | Find a file, find and edit it |

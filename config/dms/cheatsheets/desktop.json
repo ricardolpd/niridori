@@ -31,12 +31,12 @@
       {"key": "Super+Shift+B", "desc": "Browser"},
       {"key": "Super+Shift+F", "desc": "Files"},
       {"key": "Super+Shift+N", "desc": "VS Code", "wall": "VS Code"},
-      {"key": "Super+Shift+J", "desc": "Jars"},
       {"key": "Super+Shift+M", "desc": "Feishin", "wall": "Feishin"},
       {"key": "Super+Alt+G", "desc": "Steam", "wall": "Steam"},
       {"key": "Super+Shift+Y", "desc": "YouTube", "wall": "YouTube"},
       {"key": "Super+Shift+Alt+G", "desc": "WhatsApp", "wall": "WhatsApp"},
-      {"key": "Super+Shift+A", "desc": "Claude", "wall": "Claude"}
+      {"key": "Super+Shift+A", "desc": "Claude", "wall": "Claude"},
+      {"key": "Super+Shift+K", "desc": "K9s", "wall": null}
     ],
     "5 Desktop": [
       {"key": "Super+A", "desc": "Control center"},
@@ -61,7 +61,7 @@
     ],
     "8 Help": [
       {"key": "Super+Alt+/", "desc": "These keys"},
-      {"key": "Super+/", "desc": "Neovim keys", "wall": "Neovim keys"}
+      {"key": "Super+/", "desc": "All cheatsheets"}
     ]
   }
 }

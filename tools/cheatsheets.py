@@ -3,7 +3,7 @@
 
 The keys come from config/dms/cheatsheets/desktop.json, which is also the pop-up
 on Super+Alt+/. A bind's "wall" is its wallpaper text, if that isn't just "desc"
-in lower case. After an edit: run this, then ./install.sh --replace-config.
+in lower case; null leaves it off the wallpaper. After an edit: run this, then ./config.sh --replace-config.
 Needs ImageMagick (magick) and ttf-jetbrains-mono-nerd.
 """
 import json
@@ -24,6 +24,7 @@ HEAD, KEY, DESC = "#d85340", "#e8e1d5", "#9c9990"
 KEYS = {
     section.split(" ", 1)[1].lower(): [
         (b["key"].replace("+", " "), b.get("wall", b["desc"].lower())) for b in binds
+        if b.get("wall", "") is not None
     ]
     for section, binds in json.loads(SHEET.read_text())["binds"].items()
 }

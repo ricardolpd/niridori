@@ -13,8 +13,9 @@ if command -v eza >/dev/null; then
   alias lt='eza --tree --level=2 --long --icons --git'
   alias lta='lt -a'
 fi
-if command -v fzf >/dev/null && command -v bat >/dev/null; then
-  ff() { fzf --preview 'bat --style=numbers --color=always {}' "$@"; }
+_ol_bat=bat; command -v bat >/dev/null || _ol_bat=batcat # its name on Ubuntu
+if command -v fzf >/dev/null && command -v $_ol_bat >/dev/null; then
+  ff() { fzf --preview "$_ol_bat --style=numbers --color=always {}" "$@"; }
   eff() { local file; file=$(ff) && [ -n "$file" ] && "${EDITOR:-nvim}" "$file"; }
 fi
 alias ..='cd ..'
