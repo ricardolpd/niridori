@@ -15,6 +15,7 @@ niri="$conf/niri/config.kdl"
 dms="$conf/dms/settings.json"
 inc='include "omarchy-lite.kdl"'
 src='[ -f "${XDG_DATA_HOME:-$HOME/.local/share}/omarchy-lite/shell/omarchy-lite.sh" ] && . "${XDG_DATA_HOME:-$HOME/.local/share}/omarchy-lite/shell/omarchy-lite.sh" # omarchy-lite'
+portals=xdg-desktop-portal/niri-portals.conf
 cmds=(nd-theme nd-app nd-webapp nd-wall nd-keys nd-git nd-zen)
 
 session="${XDG_STATE_HOME:-$HOME/.local/state}/dms/session.json"
@@ -57,7 +58,8 @@ if [[ "${1:-}" == --uninstall ]]; then
   fi
   rm -f "${conf:?}/niri/omarchy-lite.kdl" "${conf:?}/dms/omarchy-lite-theme.json" "${conf:?}/ghostty/themes/omarchy-lite" "${conf:?}/environment.d/10-omarchy-lite.conf"
   for f in "$here"/config/dms/cheatsheets/*.json; do rm -f "${conf:?}/dms/cheatsheets/$(basename "$f")"; done
-  rmdir "$conf/dms/cheatsheets" 2>/dev/null || true
+  if cmp -s "$here/config/$portals" "$conf/$portals"; then rm -f "${conf:?}/$portals"; fi # yours is kept if you edited it
+  rmdir "$conf/dms/cheatsheets" "$conf/xdg-desktop-portal" 2>/dev/null || true
   for c in "${cmds[@]}"; do rm -f "${bin:?}/${c:?}" "${bin:?}/ol-${c#nd-}"; done
   rm -f "${share:?}/applications/"{nd,ol}-webapp-*.desktop
   rm -f "${data:?}/themes/"*.json "${data:?}/icons/"*.png "${data:?}/shell/omarchy-lite.sh" "${data:?}/shell/starship.toml" "${data:?}/dms-before.json" "${data:?}/power-added" "${data:?}/LICENSE" "${data:?}/cheatsheets.py" "${state:?}/theme" "${state:?}/wall" "${state:?}/walls/"*
@@ -152,6 +154,10 @@ fi
 
 # Makes the DMS launcher open terminal apps in Ghostty, not XTerm
 put_config environment.d/10-omarchy-lite.conf
+
+# File pickers from GTK, because Nautilus's can crash in niri. The rest is niri's own file, which this one replaces.
+# Left out if you have a portals.conf for every desktop, because ours would override it
+if [[ -f "$conf/$portals" || ! -f "$conf/xdg-desktop-portal/portals.conf" ]]; then put_config "$portals"; fi
 
 # DMS cheatsheets, shown with: dms ipc call keybinds toggle NAME
 for f in "$here"/config/dms/cheatsheets/*.json; do put_config "dms/cheatsheets/$(basename "$f")"; done

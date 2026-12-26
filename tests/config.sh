@@ -40,6 +40,8 @@ check "installs" run ./config.sh
 check "niri config includes ours" grep -qF 'include "omarchy-lite.kdl"' "$C/niri/config.kdl"
 check "DMS uses our theme" jq -e '.currentThemeName == "custom" and .fontScale == 1.25' "$C/dms/settings.json"
 check "power settings are set" jq -e '.acMonitorTimeout == 60 and .acLockTimeout == 300 and .acSuspendTimeout == 600 and .lockBeforeSuspend' "$C/dms/settings.json"
+portals=$C/xdg-desktop-portal/niri-portals.conf
+check "file pickers come from GTK" grep -qx 'org.freedesktop.impl.portal.FileChooser=gtk;' "$portals"
 S=$H/.local/state/dms/session.json
 check "the dock pins the apps that are installed" jq -e '.dockPins.dock == ["com.mitchellh.ghostty","zen","dms_sysmon"]' "$S"
 check "DMS starts with the theme's wallpaper" jq -e '.wallpaperPath | endswith("/tokyo-night/1-plain-cheatsheet.png")' "$S"
@@ -184,6 +186,14 @@ new=$(jq 'del(.acSuspendTimeout, .acLockTimeout, .acMonitorTimeout, .lockBeforeS
 run ./config.sh >/dev/null 2>&1
 check "power settings you turn off stay off" jq -e 'has("acSuspendTimeout") | not' "$C/dms/settings.json"
 run ./config.sh --uninstall >/dev/null
+
+# File picker settings that aren't ours to change
+mkdir -p "${portals%/*}"; echo '[preferred]' > "${portals%/*}/portals.conf"; run ./config.sh >/dev/null 2>&1
+check "ours isn't added next to your own portals.conf" test ! -e "$portals"
+rm "${portals%/*}/portals.conf"; run ./config.sh >/dev/null 2>&1; echo '# my edit' >> "$portals"
+run ./config.sh >/dev/null 2>&1; run ./config.sh --uninstall >/dev/null
+check "file picker settings you edited are kept" grep -q 'my edit' "$portals"
+rm -r "${portals%/*}"
 
 # niri says no: the include has to come out again
 printf '#!/bin/sh\nexit 1\n' > "$fake/niri"; chmod +x "$fake/niri"

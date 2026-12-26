@@ -93,6 +93,15 @@ theme change.
 Terminal apps you open from the launcher, like Neovim, use Ghostty. To use another
 terminal, choose it in DMS Settings.
 
+### File picker
+
+In niri, apps get their file picker from Nautilus, which can crash before it opens (it
+did with balenaEtcher). `config.sh` adds
+`~/.config/xdg-desktop-portal/niri-portals.conf` so they use the plainer GTK one
+instead. To go back, change `FileChooser=gtk;` to `FileChooser=gnome;` in that file,
+then log out and in. If you already have your own `portals.conf` in that folder, nothing
+is added.
+
 ### Wallpapers
 
 Every theme has its own folder in `Pictures/omarchy-wallpapers`, with at least one
