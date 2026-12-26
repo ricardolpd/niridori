@@ -10,7 +10,7 @@ if (( EUID == 0 )); then echo "Run this as your normal user, it calls sudo itsel
 # In both distros' own repos, under the same name
 common=(niri ghostty git jq fzf bat eza zoxide ripgrep starship tmux neovim lazygit btop gum
   fastfetch cava matugen xdg-desktop-portal-gnome xdg-desktop-portal-gtk
-  zsh unzip npm tree-sitter-cli) # the last three are for Neovim's language tools
+  zsh curl unzip npm tree-sitter-cli) # the last four are for Neovim's language tools
 extra=()
 
 . /etc/os-release
@@ -52,6 +52,7 @@ if [[ ! -e "$omz" ]]; then
   tmp=$(mktemp -d "$HOME/.oh-my-zsh.XXXXXX"); trap 'rm -rf "$tmp"' EXIT
   git clone -q --depth 1 https://github.com/ohmyzsh/ohmyzsh.git "$tmp/omz"
   for p in "${plugins[@]}"; do git clone -q --depth 1 "https://github.com/$p.git" "$tmp/omz/custom/plugins/${p#*/}"; done
+  cp "$here/config/omz/fastfetch.zsh" "$tmp/omz/custom/"
   mv "$tmp/omz" "$omz"
   line="plugins=(git ${plugins[*]#*/})"
   if [[ ! -e "$rc" ]]; then

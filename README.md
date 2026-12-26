@@ -27,7 +27,9 @@ VS Code, Feishin and Steam are up to you.
 
 - **Oh My Zsh** (no `~/.oh-my-zsh`), with zsh-autosuggestions, zsh-syntax-highlighting,
   fast-syntax-highlighting and zsh-autocomplete. An existing `.zshrc` is left alone, and
-  you get the lines to add. It then asks whether to make zsh your default shell.
+  you get the lines to add. New terminals open with fastfetch; delete
+  `~/.oh-my-zsh/custom/fastfetch.zsh` to stop that. It then asks whether to make zsh
+  your default shell.
 - **Neovim config** (no `~/.config/nvim`): my
   [LazyVim setup](https://github.com/ricardolpd/nvim-config). The first time you open
   `nvim`, give it a minute to download its plugins.
