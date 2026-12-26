@@ -18,6 +18,10 @@ if command -v fzf >/dev/null && command -v $_ol_bat >/dev/null; then
   ff() { fzf --preview "$_ol_bat --style=numbers --color=always {}" "$@"; }
   eff() { local file; file=$(ff) && [ -n "$file" ] && "${EDITOR:-nvim}" "$file"; }
 fi
+# man pages in colour, following the terminal's theme. Your own MANPAGER wins
+if [ -z "${MANPAGER:-}" ] && command -v $_ol_bat >/dev/null && command -v col >/dev/null; then
+  export MANROFFOPT=-c MANPAGER="sh -c 'col -bx | $_ol_bat --theme=ansi -l man -p'"
+fi
 alias ..='cd ..'
 alias ...='cd ../..'
 alias ....='cd ../../..'
