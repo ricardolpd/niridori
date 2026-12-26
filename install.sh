@@ -9,7 +9,7 @@ if (( EUID == 0 )); then echo "Run this as your normal user, it calls sudo itsel
 
 # In both distros' own repos, under the same name
 common=(niri ghostty git jq fzf bat eza zoxide ripgrep starship tmux neovim lazygit btop gum
-  fastfetch cava matugen upower xdg-desktop-portal-gnome xdg-desktop-portal-gtk
+  fastfetch cava matugen upower imagemagick xdg-desktop-portal-gnome xdg-desktop-portal-gtk
   zsh curl unzip npm tree-sitter-cli) # the last four are for Neovim's language tools
 extra=()
 
@@ -28,7 +28,7 @@ case " ${ID:-} ${ID_LIKE:-} " in
     sudo add-apt-repository -y ppa:duxlabs/dux-repo
     sudo add-apt-repository -y ppa:duxlabs/dms
     sudo apt-get update
-    sudo apt-get install "${common[@]}" dms build-essential python3-venv fd-find tealdeer chromium-browser
+    sudo apt-get install "${common[@]}" dms build-essential python3-venv fonts-jetbrains-mono fd-find tealdeer chromium-browser
     extra=(lazydocker wiremix bluetui) ;;
   *)
     echo "I only know Arch and Ubuntu, not ${PRETTY_NAME:-this system}." >&2

@@ -101,9 +101,9 @@ tdl() {
   tmux select-pane -t "$editor"
 }
 
-# --- Omarchy's prompt. To keep your own, put `export OL_PROMPT=0` above the
+# --- Omarchy's prompt. To keep your own, put `export ND_PROMPT=0` above the
 # omarchy-lite line in ~/.zshrc ---
-if [ "${OL_PROMPT:-1}" != 0 ] && command -v starship >/dev/null; then
+if [ "${ND_PROMPT:-${OL_PROMPT:-1}}" != 0 ] && command -v starship >/dev/null; then
   export STARSHIP_CONFIG="${XDG_DATA_HOME:-$HOME/.local/share}/omarchy-lite/shell/starship.toml"
   eval "$(starship init $_ol_shell)"
 fi

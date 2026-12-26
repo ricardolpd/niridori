@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# ol-theme            pick a theme from a list
-# ol-theme NAME       apply a theme
-# ol-theme next|list|current
+# nd-theme            pick a theme from a list
+# nd-theme NAME       apply a theme
+# nd-theme next|list|current
 set -euo pipefail
 themes="${XDG_DATA_HOME:-$HOME/.local/share}/omarchy-lite/themes"
 active="${XDG_CONFIG_HOME:-$HOME/.config}/dms/omarchy-lite-theme.json"
@@ -21,11 +21,12 @@ case "${1:-}" in
 esac
 
 if ! list | grep -xF -- "$name" >/dev/null; then
-  echo "No theme called '$name'. Run: ol-theme list" >&2
+  echo "No theme called '$name'. Run: nd-theme list" >&2
   exit 1
 fi
 src="$themes/$name.json"
 mode=$(jq -r .mode "$src")
+old=$(current)
 mkdir -p "$(dirname "$active")" "$(dirname "$state")"
 printf "%-4096s" "$(<"$src")" | dd of="$active" bs=4096 iflag=fullblock conv=notrunc status=none
 echo "$name" > "$state"
@@ -38,8 +39,29 @@ jq -r '.[.mode] | "background = \(.background)\nforeground = \(.surfaceText)\ncu
 if command -v dms >/dev/null; then dms ipc call theme "$mode" >/dev/null 2>&1 || true; fi
 echo "Theme: $name ($mode)"
 
-# Themes with their own cheatsheet wallpaper bring it along
+# Each theme has its own wallpaper: the last one you used with it, or the first from nd-wall
 pics="$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Pictures")"
-for w in "$pics/omarchy-wallpapers/$name"/*-cheatsheet.jpg; do
-  if [[ -f "$w" ]]; then "$(dirname "$(readlink -f "$0")")/ol-wall" "$w" 2>/dev/null || true; break; fi
+walls="$pics/omarchy-wallpapers"; used="$(dirname "$state")/walls"
+now=$(dms ipc call wallpaper get 2>/dev/null || true)
+# Remember the one you're leaving, even if you set it in DMS. Not if it belongs to another theme
+case "$now" in
+  "$walls/${old:-$name}"/*) keep=1 ;;
+  "$walls"/*|/usr/*) keep=0 ;;
+  /*) keep=1 ;;
+  *) keep=0 ;;
+esac
+if (( keep )) && [[ -f "$now" ]]; then mkdir -p "$used"; printf '%s\n' "$now" > "$used/${old:-$name}"; fi
+wall="$(dirname "$(readlink -f "$0")")/nd-wall"
+for w in "$(cat "$used/$name" 2>/dev/null || true)" "$("$wall" first "$name" || true)"; do
+  if [[ -f "$w" ]]; then "$wall" "$w" >/dev/null 2>&1 || true; break; fi
 done
+
+# DMS's picker shows the current wallpaper's folder, unless folders are listed in its settings.
+# Then this theme's folder has to be listed too, in place of the last theme's
+listed=$(dms ipc call wallpaper folders 2>/dev/null | grep '^/' || true)
+if [[ -n "$listed" && -d "$walls/$name" ]]; then
+  if ! grep -xF -- "$walls/$name" <<< "$listed" >/dev/null; then dms ipc call wallpaper folderAdd "$walls/$name" >/dev/null 2>&1 || true; fi
+  while read -r f; do
+    if [[ "$f" == "$walls"/* && "$f" != "$walls/$name" ]]; then dms ipc call wallpaper folderRemove "$f" >/dev/null 2>&1 || true; fi
+  done <<< "$listed"
+fi

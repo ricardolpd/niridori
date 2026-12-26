@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# ol-app NAME   focus NAME's window in niri if it is open, otherwise launch it
+# nd-app NAME   focus NAME's window in niri if it is open, otherwise launch it
 set -euo pipefail
-[[ -n "${1:-}" ]] || { echo "Usage: ol-app NAME (e.g. ol-app feishin)" >&2; exit 1; }
+[[ -n "${1:-}" ]] || { echo "Usage: nd-app NAME (e.g. nd-app feishin)" >&2; exit 1; }
 name=${1,,}
 id=$(niri msg --json windows 2>/dev/null | jq -r --arg n "$name" \
   'first(.[] | select((.app_id // "") | ascii_downcase | . == $n or endswith("." + $n)) | .id) // empty' || true)
@@ -16,6 +16,6 @@ for d in "${dirs[@]}"; do
   done
 done
 if command -v "$name" >/dev/null; then exec "$name"; fi
-if command -v notify-send >/dev/null; then notify-send "ol-app" "Couldn't find an app called $1"; fi
+if command -v notify-send >/dev/null; then notify-send "nd-app" "Couldn't find an app called $1"; fi
 echo "Couldn't find an app called $1" >&2
 exit 1

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Runs ol-zen on a made-up Zen profile in a temporary folder."""
+"""Runs nd-zen on a made-up Zen profile in a temporary folder."""
 import importlib.util
 import json
 import os
@@ -11,9 +11,9 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 repo = Path(__file__).resolve().parent.parent
-loader = SourceFileLoader("ol_zen", str(repo / "bin/ol-zen"))
-ol_zen = importlib.util.module_from_spec(importlib.util.spec_from_loader("ol_zen", loader))
-loader.exec_module(ol_zen)
+loader = SourceFileLoader("nd_zen", str(repo / "bin/nd-zen"))
+nd_zen = importlib.util.module_from_spec(importlib.util.spec_from_loader("nd_zen", loader))
+loader.exec_module(nd_zen)
 failed = False
 
 
@@ -25,8 +25,8 @@ def check(what, good, detail=""):
         print("       ", detail)
 
 
-print("== ol-zen on a made-up profile")
-with tempfile.TemporaryDirectory(prefix="ol-zen-test.") as tmp:
+print("== nd-zen on a made-up profile")
+with tempfile.TemporaryDirectory(prefix="nd-zen-test.") as tmp:
     tmp = Path(tmp)
     profile, config = tmp / "profile", tmp / "config/omarchy-lite"
     profile.mkdir()
@@ -35,13 +35,13 @@ with tempfile.TemporaryDirectory(prefix="ol-zen-test.") as tmp:
     (config / "zen.json").write_text(json.dumps(want))
     (profile / "containers.json").write_text(json.dumps({"lastUserContextId": 0, "identities": []}))
     mine = {"uuid": "{mine}", "name": "Mine"}
-    (profile / "zen-sessions.jsonlz4").write_bytes(ol_zen.pack({"spaces": [mine], "tabs": ["é" * 500]}))
+    (profile / "zen-sessions.jsonlz4").write_bytes(nd_zen.pack({"spaces": [mine], "tabs": ["é" * 500]}))
 
     def files():
         return {p.name: p.read_bytes() for p in profile.iterdir() if p.is_file()}
 
     def run(*args):
-        return subprocess.run([sys.executable, repo / "bin/ol-zen", "--profile", profile, *args], capture_output=True,
+        return subprocess.run([sys.executable, repo / "bin/nd-zen", "--profile", profile, *args], capture_output=True,
                               text=True, env={**os.environ, "HOME": str(tmp), "XDG_CONFIG_HOME": str(tmp / "config")})
 
     before = files()
@@ -49,7 +49,7 @@ with tempfile.TemporaryDirectory(prefix="ol-zen-test.") as tmp:
     check("--dry-run works and changes nothing", r.returncode == 0 and "Would add" in r.stdout and files() == before, r)
     r = run()
     check("adds everything", r.returncode == 0, r)
-    session = ol_zen.unpack((profile / "zen-sessions.jsonlz4").read_bytes())
+    session = nd_zen.unpack((profile / "zen-sessions.jsonlz4").read_bytes())
     names = {s["name"] for s in session["spaces"]}
     check("the spaces are there", {s["name"] for s in want.get("spaces", [])} <= names, names)
     check("your own space and tabs are kept", session["spaces"][0] == mine and session["tabs"] == ["é" * 500])

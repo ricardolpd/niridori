@@ -22,7 +22,8 @@ want them; Super+A has sound and Bluetooth without them. On both systems, k9s,
 VS Code, Feishin and Steam are up to you.
 
 This project used to be called omarchy-lite. The files and folders it installs still
-use that name, and its commands start with `ol-`.
+use that name. Its commands start with `nd-`. They used to start with `ol-`, and
+`./config.sh` moves an older install to the new names, including in your own shortcuts.
 
 ### Zsh and Neovim
 
@@ -54,7 +55,7 @@ for your user, without sudo. After changing something here, `config.sh` is the o
 | `./config.sh --vscode-setup` | Lets VS Code follow the theme (see below) |
 | `./config.sh --uninstall` | Takes the setup out again. Keeps the packages, your own shortcuts, your wallpapers, the VS Code extension and anything added to Zen |
 
-The first run also asks where your git projects are, for `ol-git`. None of them touch
+The first run also asks where your git projects are, for `nd-git`. None of them touch
 your own shortcuts file once it exists.
 
 ### Zen browser (optional)
@@ -91,6 +92,22 @@ theme change.
 
 Terminal apps you open from the launcher, like Neovim, use Ghostty. To use another
 terminal, choose it in DMS Settings.
+
+### Wallpapers
+
+Every theme has its own folder in `Pictures/omarchy-wallpapers`, with at least one
+wallpaper that shows the main shortcuts. Switching theme switches wallpaper too, and
+brings back the last one you used with that theme. Add your own images to a theme's
+folder to see them in `nd-wall`.
+
+`nd-wall get` downloads Omarchy's own wallpapers, which cover every theme but Sumi Night
+(it has its own). Pictures with a calm enough spot also get a copy with the shortcuts
+on, and themes then use that one first. Pictures with Omarchy's name on them are left
+out, and removed if you have them from an older version. The rest come straight from
+https://github.com/omacom/omarchy-themes-backgrounds and aren't part of this repo: that
+project doesn't say who made each picture, and some belong to others.
+
+Super+Y shows the same folder, along with any folders you added in DMS Settings.
 
 ### Dock
 
@@ -164,12 +181,12 @@ file.
 
 | Command | Does |
 |---|---|
-| `ol-theme [name, next, list]` | Switch theme |
-| `ol-wall [next, IMAGE, get]` | Change wallpaper; `get` downloads Omarchy 3.8's |
-| `ol-git [DIR]` | Pick a repo and open lazygit. The installer asks for your projects folder and saves it in `~/.config/omarchy-lite/projects-dir` |
-| `ol-keys [NAME, list]` | Pick or open a cheatsheet |
-| `ol-webapp add "Name" URL` | Add a web app to the launcher |
-| `ol-app NAME` | Jump to an app, or launch it |
+| `nd-theme [name, next, list]` | Switch theme |
+| `nd-wall [next, all, IMAGE, get]` | Pick one of this theme's wallpapers, or from `all` themes; `get` downloads Omarchy's |
+| `nd-git [DIR]` | Pick a repo and open lazygit. The installer asks for your projects folder and saves it in `~/.config/omarchy-lite/projects-dir` |
+| `nd-keys [NAME, list]` | Pick or open a cheatsheet |
+| `nd-webapp add "Name" URL` | Add a web app to the launcher |
+| `nd-app NAME` | Jump to an app, or launch it |
 | `ff`, `eff` | Find a file, find and edit it |
 | `man COMMAND` | Manual pages, in colour |
 | `n`, `t`, `lg`, `lzd` | Neovim, tmux, lazygit, lazydocker |
@@ -180,7 +197,7 @@ file.
 | `fip`, `dip`, `lip` | Start, stop, list SSH port forwards |
 | `tdl COMMAND` | tmux layout: editor, command, shell |
 
-To keep your own prompt, put `export OL_PROMPT=0` above the omarchy-lite line in
+To keep your own prompt, put `export ND_PROMPT=0` above the omarchy-lite line in
 `~/.zshrc`.
 
 Left out: Omarchy's disk-formatting and ISO-writing functions (they erase

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# ol-git         pick a git repo and open it in lazygit
-# ol-git DIR     pick from the repos under DIR (default: your projects folder, saved in ~/.config/omarchy-lite/projects-dir)
+# nd-git         pick a git repo and open it in lazygit
+# nd-git DIR     pick from the repos under DIR (default: your projects folder, saved in ~/.config/omarchy-lite/projects-dir)
 set -euo pipefail
 case "${1:-}" in -h|--help) sed -n '2,3s/^# //p' "$0"; exit ;; esac
 dir=${1:-$(cat "${XDG_CONFIG_HOME:-$HOME/.config}/omarchy-lite/projects-dir" 2>/dev/null || echo "$HOME/source")}; depth=()

@@ -11,7 +11,7 @@
       {"key": "Alt+Tab", "desc": "Recent windows"}
     ],
     "2 Carry": [
-      {"key": "Super+Shift+← →", "desc": "Move, also across monitors"},
+      {"key": "Super+Shift+← →", "desc": "Move, also across monitors", "wall": "move, change screen"},
       {"key": "Super+Shift+1–9", "desc": "To workspace"},
       {"key": "Super+[ ]", "desc": "Stack, unstack"}
     ],
@@ -52,9 +52,9 @@
       {"key": "Super+Shift+E", "desc": "Quit niri"}
     ],
     "7 Shell": [
-      {"key": "ol-theme", "desc": "Pick a theme"},
-      {"key": "ol-wall", "desc": "Pick a wallpaper"},
-      {"key": "ol-webapp add", "desc": "New web app"},
+      {"key": "nd-theme", "desc": "Pick a theme"},
+      {"key": "nd-wall", "desc": "Pick a wallpaper"},
+      {"key": "nd-webapp add", "desc": "New web app"},
       {"key": "ff", "desc": "Find a file"},
       {"key": "cd name", "desc": "Jump to a folder"},
       {"key": "lg", "desc": "Lazygit"}

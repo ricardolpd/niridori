@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# ol-webapp open URL           open URL in its own window, no tabs
-# ol-webapp add "Name" URL     add it to the app launcher
-# ol-webapp remove "Name"
-# ol-webapp list
+# nd-webapp open URL           open URL in its own window, no tabs
+# nd-webapp add "Name" URL     add it to the app launcher
+# nd-webapp remove "Name"
+# nd-webapp list
 set -euo pipefail
 apps="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 icons="${XDG_DATA_HOME:-$HOME/.local/share}/omarchy-lite/icons"
@@ -14,7 +14,7 @@ case "${1:-}" in
   open)
     [[ $# -eq 2 ]] || usage 1
     check_url "$2"
-    for b in ${OL_BROWSER:-} chromium brave google-chrome-stable google-chrome vivaldi-stable helium-browser; do
+    for b in ${ND_BROWSER:-${OL_BROWSER:-}} chromium brave google-chrome-stable google-chrome vivaldi-stable helium-browser; do
       if command -v "$b" >/dev/null; then exec "$b" --app="$2"; fi
     done
     echo "Web apps need Chromium, Brave, Chrome or Vivaldi" >&2; exit 1 ;;
@@ -28,7 +28,7 @@ case "${1:-}" in
     host=${url#*://}; host=${host%%/*}
     icon=web-browser
     if curl -fsSL --max-time 10 -o "$icons/$s.png" "https://www.google.com/s2/favicons?domain=$host&sz=256" 2>/dev/null; then icon="$icons/$s.png"; fi
-    cat > "$apps/ol-webapp-$s.desktop" <<EOF
+    cat > "$apps/nd-webapp-$s.desktop" <<EOF
 [Desktop Entry]
 Type=Application
 Name=$2
@@ -40,8 +40,8 @@ EOF
   remove)
     [[ $# -eq 2 ]] || usage 1
     s=$(slug "$2")
-    if [[ -z "$s" || ! -f "$apps/ol-webapp-$s.desktop" ]]; then echo "No web app called $2" >&2; exit 1; fi
-    rm -f "${apps:?}/ol-webapp-${s:?}.desktop" "${icons:?}/${s:?}.png"; echo "Removed $2" ;;
-  list) grep -h '^Name=' "$apps"/ol-webapp-*.desktop 2>/dev/null | cut -d= -f2- || true ;;
+    if [[ -z "$s" || ! -f "$apps/nd-webapp-$s.desktop" ]]; then echo "No web app called $2" >&2; exit 1; fi
+    rm -f "${apps:?}/nd-webapp-${s:?}.desktop" "${icons:?}/${s:?}.png"; echo "Removed $2" ;;
+  list) grep -h '^Name=' "$apps"/nd-webapp-*.desktop 2>/dev/null | cut -d= -f2- || true ;;
   *) usage ;;
 esac

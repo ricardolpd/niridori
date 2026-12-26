@@ -3,7 +3,7 @@
 # tests/run.sh ubuntu   full ./install.sh in a clean Ubuntu container (slow, downloads a lot)
 # tests/run.sh arch     the same on Arch
 # tests/run.sh all      everything
-# Containers use docker, or podman if there is no docker. Force one with OL_CONTAINER=podman
+# Containers use docker, or podman if there is no docker. Force one with ND_CONTAINER=podman
 set -uo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 repo=$(dirname "$here")
@@ -14,7 +14,7 @@ quick() {
   python3 "$here/zen.py" || failed+=(zen.py)
 }
 container() {
-  local engine=${OL_CONTAINER:-}
+  local engine=${ND_CONTAINER:-}
   if [[ -z "$engine" ]]; then engine=$(command -v docker || command -v podman) || { echo "Install docker or podman first" >&2; failed+=("$1"); return; }; fi
   echo; echo "== Full install on $1 ($2)"
   # The repo is read-only in there; the test works on a copy

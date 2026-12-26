@@ -2,7 +2,7 @@
 // Included last from config.kdl, so these win over the DMS defaults.
 binds {
     // Cheatsheets
-    Mod+Slash hotkey-overlay-title="Cheatsheets" { spawn-sh "~/.local/bin/ol-keys"; }
+    Mod+Slash hotkey-overlay-title="Cheatsheets" { spawn-sh "~/.local/bin/nd-keys"; }
     Mod+Alt+Slash hotkey-overlay-title="Desktop Cheatsheet" { spawn "dms" "ipc" "call" "keybinds" "toggle" "desktop"; }
 
     // Windows
@@ -12,30 +12,30 @@ binds {
     Mod+Alt+F hotkey-overlay-title="Full Width" { maximize-column; }
     Mod+G hotkey-overlay-title="Toggle Tabbed Column" { toggle-column-tabbed-display; }
 
-    // Apps. ol-app jumps to the window if it's open and launches it if not
+    // Apps. nd-app jumps to the window if it's open and launches it if not
     Mod+Return hotkey-overlay-title="Terminal" { spawn "ghostty"; }
     Mod+Shift+B hotkey-overlay-title="Browser" { spawn-sh "gtk-launch \"$(xdg-settings get default-web-browser)\""; }
     Mod+Shift+F hotkey-overlay-title="Files" { spawn "nautilus" "--new-window"; }
-    Mod+Shift+N hotkey-overlay-title="VS Code" { spawn-sh "~/.local/bin/ol-app code"; }
-    Mod+Shift+M hotkey-overlay-title="Feishin" { spawn-sh "~/.local/bin/ol-app feishin"; }
-    Mod+Alt+G hotkey-overlay-title="Steam" { spawn-sh "~/.local/bin/ol-app steam"; }
+    Mod+Shift+N hotkey-overlay-title="VS Code" { spawn-sh "~/.local/bin/nd-app code"; }
+    Mod+Shift+M hotkey-overlay-title="Feishin" { spawn-sh "~/.local/bin/nd-app feishin"; }
+    Mod+Alt+G hotkey-overlay-title="Steam" { spawn-sh "~/.local/bin/nd-app steam"; }
 
     // Web apps without tabs
-    Mod+Shift+A hotkey-overlay-title="Claude" { spawn-sh "~/.local/bin/ol-webapp open https://claude.ai"; }
-    Mod+Shift+Y hotkey-overlay-title="YouTube" { spawn-sh "~/.local/bin/ol-webapp open https://youtube.com"; }
-    Mod+Shift+Alt+G hotkey-overlay-title="WhatsApp" { spawn-sh "~/.local/bin/ol-webapp open https://web.whatsapp.com"; }
+    Mod+Shift+A hotkey-overlay-title="Claude" { spawn-sh "~/.local/bin/nd-webapp open https://claude.ai"; }
+    Mod+Shift+Y hotkey-overlay-title="YouTube" { spawn-sh "~/.local/bin/nd-webapp open https://youtube.com"; }
+    Mod+Shift+Alt+G hotkey-overlay-title="WhatsApp" { spawn-sh "~/.local/bin/nd-webapp open https://web.whatsapp.com"; }
 
 
     // TUIs
     Mod+Shift+T hotkey-overlay-title="Activity (btop)" { spawn "ghostty" "--class=org.omarchylite.tui" "-e" "btop"; }
     Mod+Shift+D hotkey-overlay-title="Docker (lazydocker)" { spawn "ghostty" "--class=org.omarchylite.tui" "-e" "lazydocker"; }
     Mod+Shift+K hotkey-overlay-title="K9s" { spawn "ghostty" "--class=org.omarchylite.tui" "-e" "k9s"; }
-    Mod+Shift+G hotkey-overlay-title="Git (lazygit)" { spawn-sh "ghostty --class=org.omarchylite.tui -e ~/.local/bin/ol-git"; }
+    Mod+Shift+G hotkey-overlay-title="Git (lazygit)" { spawn-sh "ghostty --class=org.omarchylite.tui -e ~/.local/bin/nd-git"; }
     Mod+Ctrl+A hotkey-overlay-title="Audio (wiremix)" { spawn "ghostty" "--class=org.omarchylite.tui" "-e" "wiremix"; }
     Mod+Ctrl+B hotkey-overlay-title="Bluetooth (bluetui)" { spawn "ghostty" "--class=org.omarchylite.tui" "-e" "bluetui"; }
 
     // Themes
-    Mod+Shift+Ctrl+Space hotkey-overlay-title="Pick Theme" { spawn-sh "ghostty --class=org.omarchylite.tui -e ~/.local/bin/ol-theme"; }
+    Mod+Shift+Ctrl+Space hotkey-overlay-title="Pick Theme" { spawn-sh "ghostty --class=org.omarchylite.tui -e ~/.local/bin/nd-theme"; }
 
     // Sound
     Mod+XF86AudioMute allow-when-locked=true hotkey-overlay-title="Next Audio Output" { spawn "dms" "ipc" "call" "audio" "cycleoutput"; }
