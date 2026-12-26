@@ -19,6 +19,9 @@ cmds=(nd-theme nd-app nd-webapp nd-wall nd-keys nd-git nd-zen)
 
 session="${XDG_STATE_HOME:-$HOME/.local/state}/dms/session.json"
 
+# Power settings for DMS, when plugged in, in seconds: screen off, then lock, then suspend
+power='{"acMonitorTimeout":60,"acLockTimeout":300,"acSuspendTimeout":600,"lockBeforeSuspend":true}'
+
 # The dock's pinned apps, as JSON: the ones you have installed, then DMS's system monitor
 dock_pins() {
   local app dir dirs pins=()
@@ -40,6 +43,10 @@ if [[ "${1:-}" == --uninstall ]]; then
   drop_line "$HOME/.zshrc" '# omarchy-lite'
   drop_line "$HOME/.bashrc" '# omarchy-lite'
   if [[ -f "$dms" ]] && [[ $(jq -r '.customThemeFile // ""' "$dms") == *omarchy-lite-theme.json ]]; then
+    # Power settings go back too, unless you changed them
+    if [[ -f "$data/power-added" ]]; then
+      new=$(jq --argjson p "$power" 'if . + $p == . then delpaths([$p | keys[] | [.]]) else . end' "$dms"); printf '%s\n' "$new" > "$dms"
+    fi
     old='{}'; if [[ -f "$data/dms-before.json" ]]; then old=$(cat "$data/dms-before.json"); fi
     new=$(jq --argjson o "$old" 'del(.currentThemeName,.customThemeFile,.currentThemeCategory) + $o' "$dms"); printf '%s\n' "$new" > "$dms"
   fi
@@ -53,7 +60,7 @@ if [[ "${1:-}" == --uninstall ]]; then
   rmdir "$conf/dms/cheatsheets" 2>/dev/null || true
   for c in "${cmds[@]}"; do rm -f "${bin:?}/${c:?}" "${bin:?}/ol-${c#nd-}"; done
   rm -f "${share:?}/applications/"{nd,ol}-webapp-*.desktop
-  rm -f "${data:?}/themes/"*.json "${data:?}/icons/"*.png "${data:?}/shell/omarchy-lite.sh" "${data:?}/shell/starship.toml" "${data:?}/dms-before.json" "${data:?}/LICENSE" "${data:?}/cheatsheets.py" "${state:?}/theme" "${state:?}/wall" "${state:?}/walls/"*
+  rm -f "${data:?}/themes/"*.json "${data:?}/icons/"*.png "${data:?}/shell/omarchy-lite.sh" "${data:?}/shell/starship.toml" "${data:?}/dms-before.json" "${data:?}/power-added" "${data:?}/LICENSE" "${data:?}/cheatsheets.py" "${state:?}/theme" "${state:?}/wall" "${state:?}/walls/"*
   rmdir "$data/themes" "$data/icons" "$data/shell" "$data" "$state/walls" "$state" 2>/dev/null || true
   echo "Removed. Your own settings are still in niri/omarchy-lite-personal.kdl and the omarchy-lite folder in $conf, and your wallpapers in Pictures/omarchy-wallpapers. If your Ghostty config has 'theme = omarchy-lite', take that line out."
   exit
@@ -153,7 +160,12 @@ for f in "$here"/config/dms/cheatsheets/*.json; do put_config "dms/cheatsheets/$
 "$bin/nd-theme" "$(cat "$state/theme" 2>/dev/null || echo tokyo-night)"
 [[ -s "$dms" ]] || echo '{}' > "$dms"
 if [[ $(jq -r '.customThemeFile // ""' "$dms") != *omarchy-lite-theme.json ]]; then
+  first=1; if [[ -f "$data/dms-before.json" ]]; then first=0; fi
   jq 'with_entries(select(.key|IN("currentThemeName","customThemeFile","currentThemeCategory")))' "$dms" > "$data/dms-before.json"
+  # Only on the first install, and only if you haven't set any of them yourself
+  if (( first )) && jq -e --argjson p "$power" '[has($p | keys[])] | any | not' "$dms" >/dev/null; then
+    new=$(jq --argjson p "$power" '. + $p' "$dms"); printf '%s\n' "$new" > "$dms"; touch "$data/power-added"
+  fi
   new=$(jq --arg f "$conf/dms/omarchy-lite-theme.json" '.currentThemeName="custom" | .currentThemeCategory="custom" | .customThemeFile=$f' "$dms")
   printf '%s\n' "$new" > "$dms"
 fi

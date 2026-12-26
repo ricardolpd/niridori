@@ -115,6 +115,13 @@ The dock starts with Files, Ghostty, Zen, VS Code and DMS's system monitor, leav
 any app you don't have. If you've already changed your pinned apps, yours are kept.
 Right-click an app in the dock to pin or unpin it.
 
+### Power
+
+When plugged in, the screen turns off after 1 minute, the computer locks after 5 and
+suspends after 10. It also locks whenever it suspends. This is only set on the first
+install, and not if you've already changed any of these. On battery, DMS's own settings
+apply. Change them all in DMS Settings.
+
 ## Tests
 
     tests/run.sh          # quick tests in a throwaway home folder, takes seconds
