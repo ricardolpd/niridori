@@ -21,6 +21,19 @@ and bluetui aren't in Ubuntu's repos, so install them from their own sites if yo
 want them; Super+A has sound and Bluetooth without them. On both systems, k9s,
 VS Code, Feishin and Steam are up to you.
 
+### Zsh and Neovim
+
+`install.sh` also adds these, each only if you don't have it yet:
+
+- **Oh My Zsh** (no `~/.oh-my-zsh`), with zsh-autosuggestions, zsh-syntax-highlighting,
+  fast-syntax-highlighting and zsh-autocomplete. An existing `.zshrc` is left alone, and
+  you get the lines to add. It then asks whether to make zsh your default shell.
+- **Neovim config** (no `~/.config/nvim`): my
+  [LazyVim setup](https://github.com/ricardolpd/nvim-config). The first time you open
+  `nvim`, give it a minute to download its plugins.
+
+`./config.sh --uninstall` leaves both in place.
+
 ### config.sh
 
 `install.sh` installs the packages and then runs `config.sh`, which sets everything up
