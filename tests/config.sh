@@ -12,7 +12,9 @@ for c in dms systemctl code; do printf '#!/bin/sh\necho "%s $*" >> "%s/calls"\n'
 # This one also remembers its wallpaper, once there is a file to keep it in
 cat >> "$fake/dms" <<EOF
 [ -e "$T/dms-wall" ] || exit 0
-case "\$3 \$4" in "wallpaper get") cat "$T/dms-wall" ;; "wallpaper set") echo "\$5" > "$T/dms-wall" ;; esac
+case "\$3 \$4" in "wallpaper get") cat "$T/dms-wall" ;; "wallpaper set") echo "\$5" > "$T/dms-wall" ;;
+  "wallpaper folders") cat "$T/dms-folders" 2>/dev/null ;; "wallpaper folderAdd") echo "\$5" >> "$T/dms-folders" ;;
+  "wallpaper folderRemove") grep -vxF -- "\$5" "$T/dms-folders" > "$T/f"; mv "$T/f" "$T/dms-folders" ;; esac
 EOF
 # config.sh only needs these to exist
 for c in ghostty fzf; do has "$c" || printf '#!/bin/sh\n' > "$fake/$c"; done
@@ -107,6 +109,9 @@ touch "$H/Pictures/mine.jpg"; echo "$H/Pictures/mine.jpg" > "$T/dms-wall"; run .
 check "installing again keeps your wallpaper" wall_is "$H/Pictures/mine.jpg"
 echo "$W/sumi-night/4-koi.jpg" > "$T/dms-wall"; theme nord; echo "$W/gruvbox/1-plain-cheatsheet.png" > "$T/dms-wall"; theme gruvbox; theme nord
 check "another theme's wallpaper isn't remembered" wall_is "$W/nord/1-plain-cheatsheet.png"
+check "DMS's folder list is left alone if it's empty" not test -s "$T/dms-folders"
+echo /my/own > "$T/dms-folders"; theme gruvbox; theme gruvbox; theme nord
+check "DMS lists this theme's folder next to your own" diff "$T/dms-folders" <(printf '%s\n' /my/own "$W/nord")
 printf '#!/bin/sh\ncat > "%s/picker"; exit 130\n' "$T" > "$fake/fzf"; chmod +x "$fake/fzf"
 run "$H/.local/bin/ol-wall"
 check "ol-wall lists only this theme's wallpapers" diff "$T/picker" <(cd "$W/nord" && ls)

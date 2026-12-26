@@ -99,8 +99,7 @@ wallpaper that shows the main shortcuts. Switching theme switches wallpaper too,
 brings back the last one you used with that theme. Add your own images to a theme's
 folder to see them in `ol-wall`.
 
-Super+Y shows the same folder, as long as you haven't added folders of your own in DMS
-Settings.
+Super+Y shows the same folder, along with any folders you added in DMS Settings.
 
 ### Dock
 

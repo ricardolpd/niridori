@@ -54,3 +54,13 @@ if (( keep )) && [[ -f "$now" ]]; then mkdir -p "$used"; printf '%s\n' "$now" > 
 for w in "$(cat "$used/$name" 2>/dev/null || true)" "$walls/$name"/*-cheatsheet.*; do
   if [[ -f "$w" ]]; then "$(dirname "$(readlink -f "$0")")/ol-wall" "$w" >/dev/null 2>&1 || true; break; fi
 done
+
+# DMS's picker shows the current wallpaper's folder, unless folders are listed in its settings.
+# Then this theme's folder has to be listed too, in place of the last theme's
+listed=$(dms ipc call wallpaper folders 2>/dev/null | grep '^/' || true)
+if [[ -n "$listed" && -d "$walls/$name" ]]; then
+  if ! grep -xF -- "$walls/$name" <<< "$listed" >/dev/null; then dms ipc call wallpaper folderAdd "$walls/$name" >/dev/null 2>&1 || true; fi
+  while read -r f; do
+    if [[ "$f" == "$walls"/* && "$f" != "$walls/$name" ]]; then dms ipc call wallpaper folderRemove "$f" >/dev/null 2>&1 || true; fi
+  done <<< "$listed"
+fi
