@@ -48,7 +48,8 @@ for your user, without sudo. After changing something here, `config.sh` is the o
 | `./config.sh --zen-setup` | Only adds spaces, containers and link rules to Zen (see below) |
 | `./config.sh --zen-setup --dry-run` | Shows what that would add, without changing Zen |
 | `./config.sh --zen-setup --profile DIR` | Uses that Zen profile instead of the default one |
-| `./config.sh --uninstall` | Takes the setup out again. Keeps the packages, your own shortcuts, your wallpapers and anything added to Zen |
+| `./config.sh --vscode-setup` | Lets VS Code follow the theme (see below) |
+| `./config.sh --uninstall` | Takes the setup out again. Keeps the packages, your own shortcuts, your wallpapers, the VS Code extension and anything added to Zen |
 
 The first run also asks where your git projects are, for `ol-git`. None of them touch
 your own shortcuts file once it exists.
@@ -66,11 +67,38 @@ It only adds what's missing and backs up the files it touches. The first run cre
 again. Zen has no official way to do this, so a Zen update could break it. Tested
 with Zen 1.28.
 
+### VS Code (optional)
+
+VS Code can change colours along with everything else. With VS Code installed, and
+logged in to niri:
+
+    ./config.sh --vscode-setup
+
+Then press Ctrl+K Ctrl+T in VS Code and choose **Dynamic Base16 DankShell**, just this
+once. DMS sets the colours through its own extension, `DankLinux.dms-theme`. The
+background and text match the theme exactly, the other colours are close.
+
 ### Terminal colours
 
 For exact Omarchy terminal colours, put `theme = omarchy-lite` in your Ghostty
 config, in place of any other `theme` line. Ctrl+Shift+, reloads Ghostty after a
 theme change.
+
+### Launcher terminal
+
+Terminal apps you open from the launcher, like Neovim, use Ghostty. To use another
+terminal, choose it in DMS Settings.
+
+## Tests
+
+    tests/run.sh          # quick tests in a throwaway home folder, takes seconds
+    tests/run.sh ubuntu   # the full install in a clean Ubuntu container, slow
+    tests/run.sh arch     # the same on Arch
+    tests/run.sh all
+
+None of them touch your own setup. The container tests need Docker or Podman and
+download a lot, so run those when `install.sh` changes. Logging in to niri, DMS's
+own setup questions and how things look still need trying by hand.
 
 ## Keys (Super+Shift+/ shows them all)
 

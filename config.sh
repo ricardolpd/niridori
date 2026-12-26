@@ -2,6 +2,7 @@
 # ./config.sh              install for your user (no sudo, no system files)
 # ./config.sh --replace-config  same, but overwrite your live copies of config/ with this folder's
 # ./config.sh --zen-setup  add spaces, containers and link rules to Zen (close Zen first)
+# ./config.sh --vscode-setup  let VS Code follow the theme
 # ./config.sh --uninstall  put everything back
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -28,7 +29,7 @@ if [[ "${1:-}" == --uninstall ]]; then
     old='{}'; if [[ -f "$data/dms-before.json" ]]; then old=$(cat "$data/dms-before.json"); fi
     new=$(jq --argjson o "$old" 'del(.currentThemeName,.customThemeFile,.currentThemeCategory) + $o' "$dms"); printf '%s\n' "$new" > "$dms"
   fi
-  rm -f "${conf:?}/niri/omarchy-lite.kdl" "${conf:?}/dms/omarchy-lite-theme.json" "${conf:?}/ghostty/themes/omarchy-lite"
+  rm -f "${conf:?}/niri/omarchy-lite.kdl" "${conf:?}/dms/omarchy-lite-theme.json" "${conf:?}/ghostty/themes/omarchy-lite" "${conf:?}/environment.d/10-omarchy-lite.conf"
   for f in "$here"/config/dms/cheatsheets/*.json; do rm -f "${conf:?}/dms/cheatsheets/$(basename "$f")"; done
   rmdir "$conf/dms/cheatsheets" 2>/dev/null || true
   for c in "${cmds[@]}"; do rm -f "${bin:?}/${c:?}"; done
@@ -46,8 +47,26 @@ if [[ "${1:-}" == --zen-setup ]]; then
   fi
   exec "$here/bin/ol-zen" "$@"
 fi
+if [[ "${1:-}" == --vscode-setup ]]; then
+  command -v code >/dev/null || { echo "VS Code isn't installed (no 'code' command)" >&2; exit 1; }
+  now=$("$bin/ol-theme" current 2>/dev/null || true)
+  [[ -n "$now" ]] || { echo "Run ./config.sh first" >&2; exit 1; }
+  code --install-extension DankLinux.dms-theme
+  bg=$(jq -r '.[.mode].background' "$data/themes/$now.json")
+  has_colours() { grep -qs "\"editor.background\": \"$bg\"" "$HOME"/.vscode/extensions/danklinux.dms-theme-*/themes/dankshell-default.json; }
+  if ! has_colours; then
+    # DMS only writes the colours when the theme changes
+    echo "Your desktop will change colour for a moment"
+    other=gruvbox; if [[ "$now" == gruvbox ]]; then other=tokyo-night; fi
+    "$bin/ol-theme" "$other" >/dev/null; sleep 3
+    "$bin/ol-theme" "$now" >/dev/null; sleep 3
+    has_colours || echo "DMS hasn't written the colours yet. Once you're logged in to niri, switch theme once."
+  fi
+  echo "In VS Code, press Ctrl+K Ctrl+T and choose 'Dynamic Base16 DankShell'. You only do this once."
+  exit
+fi
 replace=0; if [[ "${1:-}" == --replace-config ]]; then replace=1; shift; fi
-[[ $# -eq 0 ]] || { sed -n '2,5s/^# //p' "$0"; exit 1; }
+[[ $# -eq 0 ]] || { sed -n '2,6s/^# //p' "$0"; exit 1; }
 
 missing=(); for c in niri dms jq fzf ghostty; do command -v "$c" >/dev/null || missing+=("$c"); done
 if (( ${#missing[@]} )); then echo "Install these first: ${missing[*]} (./install.sh does it for you)" >&2; exit 1; fi
@@ -94,6 +113,9 @@ if ! niri validate -c "$niri"; then
   drop_line "$niri" "$inc"
   echo "niri didn't accept the shortcuts, so I took them out again. The rest of your config is unchanged." >&2; exit 1
 fi
+
+# Makes the DMS launcher open terminal apps in Ghostty, not XTerm
+put_config environment.d/10-omarchy-lite.conf
 
 # DMS cheatsheets, shown with: dms ipc call keybinds toggle NAME
 for f in "$here"/config/dms/cheatsheets/*.json; do put_config "dms/cheatsheets/$(basename "$f")"; done

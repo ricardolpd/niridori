@@ -46,6 +46,8 @@ binds {
     Alt+Shift+XF86AudioPlay allow-when-locked=true { spawn "dms" "ipc" "call" "mpris" "previous"; }
     Mod+Left  { focus-column-or-monitor-left; }
     Mod+Right { focus-column-or-monitor-right; }
+    Mod+Shift+Left  { move-column-left-or-to-monitor-left; }
+    Mod+Shift+Right { move-column-right-or-to-monitor-right; }
 }
 
 // TUIs open as a floating window

@@ -11,7 +11,7 @@
       {"key": "Alt+Tab", "desc": "Recent windows"}
     ],
     "2 Carry": [
-      {"key": "Super+Shift+← →", "desc": "Reorder"},
+      {"key": "Super+Shift+← →", "desc": "Move, also across monitors"},
       {"key": "Super+Shift+1–9", "desc": "To workspace"},
       {"key": "Super+[ ]", "desc": "Stack, unstack"}
     ],

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ./install.sh   install the packages (Arch or Ubuntu, asks for sudo), Oh My Zsh and a Neovim config if missing, then run ./config.sh
-# Any option goes straight to config.sh without installing packages: --replace-config, --zen-setup, --uninstall
+# Any option goes straight to config.sh without installing packages: --replace-config, --zen-setup, --vscode-setup, --uninstall
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 if [[ "${1:-}" == -h || "${1:-}" == --help ]]; then sed -n '2,3s/^# //p' "$0"; exit; fi
@@ -17,7 +17,7 @@ extra=()
 case " ${ID:-} ${ID_LIKE:-} " in
   *" arch "*)
     sudo pacman -Syu --needed "${common[@]}" dux-shell xwayland-satellite qt6-multimedia-ffmpeg \
-      ttf-jetbrains-mono-nerd python gcc fd tldr chromium lazydocker wiremix bluetui ;;
+      ttf-jetbrains-mono-nerd python gcc diffutils fd tldr chromium lazydocker wiremix bluetui ;;
   *" ubuntu "*)
     if [[ "$ID" == ubuntu && "$(printf '%s\n' 26.04 "$VERSION_ID" | sort -V | head -1)" != 26.04 ]]; then
       echo "This needs Ubuntu 26.04 or later, you have $VERSION_ID" >&2; exit 1
