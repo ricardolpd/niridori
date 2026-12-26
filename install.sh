@@ -9,7 +9,7 @@ if (( EUID == 0 )); then echo "Run this as your normal user, it calls sudo itsel
 
 # In both distros' own repos, under the same name
 common=(niri ghostty git jq fzf bat eza zoxide ripgrep starship tmux neovim lazygit btop gum
-  fastfetch cava matugen xdg-desktop-portal-gnome xdg-desktop-portal-gtk
+  fastfetch cava matugen upower xdg-desktop-portal-gnome xdg-desktop-portal-gtk
   zsh curl unzip npm tree-sitter-cli) # the last four are for Neovim's language tools
 extra=()
 
