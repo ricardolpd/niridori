@@ -38,6 +38,19 @@ if [[ -x $gen ]]; then
   check "a TERMINAL you set yourself is kept" terminal kitty TERMINAL=kitty
 else skip "launcher terminal (no systemd)"; fi
 
+pager() { # pager SHELL EXPECTED [VAR=VALUE]: what MANPAGER is once our shell file is loaded
+  local got; got=$(run env "${@:3}" OL_PROMPT=0 "$1" -ic ". '$repo/shell/omarchy-lite.sh'; printf '\nMP=%s\n' \"\$MANPAGER\"" 2>/dev/null | grep -a '^MP=')
+  [[ "$got" == "MP="$2 ]] || { echo "got: $got"; return 1; }
+}
+has bat || has batcat || printf '#!/bin/sh\n' > "$fake/bat"
+has col || printf '#!/bin/sh\n' > "$fake/col"
+chmod +x "$fake"/*
+for s in bash zsh; do
+  if ! has $s; then skip "man colours in $s (not installed)"; continue; fi
+  check "man pages use bat in $s" pager $s '*bat*-l man*'
+  check "your own MANPAGER is kept in $s" pager $s 'less' MANPAGER=less
+done
+
 snapshot > "$T/first"
 check "installs again" run ./config.sh
 snapshot > "$T/second"

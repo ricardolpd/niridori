@@ -165,6 +165,7 @@ file.
 | `ol-webapp add "Name" URL` | Add a web app to the launcher |
 | `ol-app NAME` | Jump to an app, or launch it |
 | `ff`, `eff` | Find a file, find and edit it |
+| `man COMMAND` | Manual pages, in colour |
 | `n`, `t`, `lg`, `lzd` | Neovim, tmux, lazygit, lazydocker |
 | `lt`, `lta` | Folder tree |
 | `cd part-of-name` | Jump to a folder you've visited |
