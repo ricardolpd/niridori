@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 jobs:
-  quick:
+  ubuntu:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -14,5 +14,15 @@ jobs:
         with:
           persist-credentials: false
       - run: sudo apt-get update && sudo apt-get install -y jq shellcheck zsh
-      # niri isn't installed here, so its own config check only runs on your machine
+      # niri isn't in this Ubuntu's repos, so the Arch job checks the niri config
+      - run: tests/run.sh
+  arch:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    timeout-minutes: 10
+    steps:
+      - run: pacman -Syu --noconfirm --needed git diffutils jq niri python shellcheck zsh
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - run: tests/run.sh
