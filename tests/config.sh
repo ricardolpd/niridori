@@ -50,7 +50,9 @@ if [[ -x $gen ]]; then
 else skip "launcher terminal (no systemd)"; fi
 
 pager() { # pager SHELL EXPECTED [VAR=VALUE]: what MANPAGER is once our shell file is loaded
-  local got; got=$(run env "${@:3}" OL_PROMPT=0 "$1" -ic ". '$repo/shell/omarchy-lite.sh'; printf '\nMP=%s\n' \"\$MANPAGER\"" 2>/dev/null | grep -a '^MP=')
+  # Without the system's own startup files: Ubuntu's zsh one leaves a cache in the home folder
+  local got norc=--norc; if [[ "$1" == zsh ]]; then norc=-f; fi
+  got=$(run env "${@:3}" OL_PROMPT=0 "$1" "$norc" -ic ". '$repo/shell/omarchy-lite.sh'; printf '\nMP=%s\n' \"\$MANPAGER\"" 2>/dev/null | grep -a '^MP=')
   [[ "$got" == "MP="$2 ]] || { echo "got: $got"; return 1; }
 }
 has bat || has batcat || printf '#!/bin/sh\n' > "$fake/bat"
