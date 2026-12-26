@@ -99,6 +99,12 @@ wallpaper that shows the main shortcuts. Switching theme switches wallpaper too,
 brings back the last one you used with that theme. Add your own images to a theme's
 folder to see them in `ol-wall`.
 
+`ol-wall get` downloads Omarchy's own wallpapers, which cover every theme but Sumi Night
+(it has its own). Pictures with a calm enough spot also get a copy with the shortcuts
+on, and themes then use that one first. They come straight from
+https://github.com/omacom/omarchy-themes-backgrounds and aren't part of this repo: that
+project doesn't say who made each picture, and some belong to others.
+
 Super+Y shows the same folder, along with any folders you added in DMS Settings.
 
 ### Dock
@@ -174,7 +180,7 @@ file.
 | Command | Does |
 |---|---|
 | `ol-theme [name, next, list]` | Switch theme |
-| `ol-wall [next, all, IMAGE, get]` | Pick one of this theme's wallpapers, or from `all` themes; `get` downloads Omarchy 3.8's |
+| `ol-wall [next, all, IMAGE, get]` | Pick one of this theme's wallpapers, or from `all` themes; `get` downloads Omarchy's |
 | `ol-git [DIR]` | Pick a repo and open lazygit. The installer asks for your projects folder and saves it in `~/.config/omarchy-lite/projects-dir` |
 | `ol-keys [NAME, list]` | Pick or open a cheatsheet |
 | `ol-webapp add "Name" URL` | Add a web app to the launcher |

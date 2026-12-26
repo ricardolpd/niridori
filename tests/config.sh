@@ -118,6 +118,26 @@ check "ol-wall lists only this theme's wallpapers" diff "$T/picker" <(cd "$W/nor
 run "$H/.local/bin/ol-wall" all
 check "ol-wall all lists every theme's" grep -q '^sumi-night/' "$T/picker"
 
+# ol-wall get, from a small stand-in for Omarchy's repo: a calm picture, a busy one, and a theme we don't have
+if has magick && has fc-match; then
+  G=$T/pictures; mkdir -p "$G"/{nord,gruvbox,not-ours}
+  magick -size 960x540 xc:'#20242c' "$G/nord/1-calm.webp"
+  magick -size 960x540 -seed 1 xc:gray +noise Random "$G/gruvbox/1-busy.jpg"; cp "$G/gruvbox/1-busy.jpg" "$G/not-ours/"
+  g() { git -C "$G" -c user.name=t -c user.email=t@example.com -c commit.gpgsign=false -c tag.gpgsign=false "$@"; }
+  { g init && g add . && g commit -m pictures && g tag "$(grep -oE 'v20[0-9.]+' bin/ol-wall)"; } >/dev/null 2>&1
+  printf '[url "file://%s"]\n\tinsteadOf = https://github.com/omacom/omarchy-themes-backgrounds\n' "$G" > "$H/.gitconfig"
+  theme gruvbox; theme nord; echo "$W/nord/1-plain-cheatsheet.png" > "$T/dms-wall"
+  check "ol-wall get downloads pictures" run "$H/.local/bin/ol-wall" get
+  check "a calm picture gets a version with the shortcuts" test -f "$W/nord/1-calm.jpg" -a -f "$W/nord/1-calm-cheatsheet.jpg"
+  check "a busy one doesn't" test -f "$W/gruvbox/1-busy.jpg" -a ! -e "$W/gruvbox/1-busy-cheatsheet.jpg"
+  check "themes we don't have are left out" test ! -e "$W/not-ours"
+  check "the current theme moves off its plain cheatsheet" wall_is "$W/nord/1-calm-cheatsheet.jpg"
+  theme gruvbox; check "other themes use their picture too" wall_is "$W/gruvbox/1-busy.jpg"
+  run "$H/.local/bin/ol-wall" "$W/gruvbox/1-plain-cheatsheet.png" >/dev/null; theme nord; theme gruvbox
+  check "you can still pick the plain cheatsheet" wall_is "$W/gruvbox/1-plain-cheatsheet.png"
+  rm -f "$H/.gitconfig"
+else skip "ol-wall get (needs magick and fc-match)"; fi
+
 # Pins you chose yourself, next to another DMS setting
 cp "$S" "$T/session"; echo '{"dockPins":{"dock":["mine"]},"wallpaperPath":"/x.jpg"}' > "$S"; cp "$S" "$T/mine"
 run ./config.sh >/dev/null 2>&1

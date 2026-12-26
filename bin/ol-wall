@@ -3,7 +3,7 @@
 # ol-wall all      pick from every theme's
 # ol-wall next     next wallpaper for the current theme
 # ol-wall IMAGE    use any image
-# ol-wall get      download the wallpapers that came with Omarchy 3.8 (80 MB)
+# ol-wall get      download Omarchy's wallpapers (170 MB), and add the shortcuts where there is room
 set -euo pipefail
 state="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy-lite"
 pics="$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Pictures")"
@@ -15,16 +15,23 @@ images() { if [[ -d "$1" ]]; then find "$1" -type f \( -iname '*.jpg' -o -iname 
 case "${1:-}" in
   -h|--help) sed -n '2,6s/^# //p' "$0"; exit ;;
   get)
-    command -v git >/dev/null || die "This needs git"
-    tmp=$(mktemp -d)
-    echo "Downloading from github.com/basecamp/omarchy (v3.8.0)..."
-    git clone -q --depth 1 -c advice.detachedHead=false -b v3.8.0 --filter=blob:none --sparse https://github.com/basecamp/omarchy "$tmp/omarchy"
-    git -C "$tmp/omarchy" sparse-checkout set --no-cone '/themes/*/backgrounds/*'
-    for d in "$tmp"/omarchy/themes/*/backgrounds; do
-      t=$(basename "$(dirname "$d")"); mkdir -p "$walls/$t"; cp "$d"/* "$walls/$t/"
+    for c in git magick python3; do command -v "$c" >/dev/null || die "This needs $c"; done
+    tmp=$(mktemp -d); trap 'rm -rf -- "${tmp:?}"' EXIT
+    echo "Downloading from github.com/omacom/omarchy-themes-backgrounds..."
+    git clone -q --depth 1 -c advice.detachedHead=false -b v2026.12.25 https://github.com/omacom/omarchy-themes-backgrounds "$tmp/get"
+    echo "Adding the shortcuts where there is room, this takes about a minute..."
+    python3 "${XDG_DATA_HOME:-$HOME/.local/share}/omarchy-lite/cheatsheets.py" add "$tmp/get" "$walls"
+    # Themes that were on their plain cheatsheet move to a picture
+    for f in "$state/walls/"*; do
+      if [[ -f "$f" && "$(cat "$f")" == */1-plain-cheatsheet.png ]]; then rm -f "$f"; fi
     done
-    rm -rf -- "${tmp:?}/omarchy"; rmdir "$tmp"
+    if [[ -n "$theme" && "$(dms ipc call wallpaper get 2>/dev/null || true)" == "$walls/$theme/1-plain-cheatsheet.png" ]]; then
+      img=$("$0" first "$theme"); "$0" "$img" >/dev/null || true
+    fi
     echo "Saved to $walls. Pick one with: ol-wall"; exit ;;
+  first) # used by ol-theme: a picture with the shortcuts, any picture, or the plain cheatsheet
+    list=$(images "$walls/${2:-$theme}"); plain=/1-plain-cheatsheet.png
+    { grep -v "$plain\$" <<< "$list" | grep -- '-cheatsheet\.' || grep -v "$plain\$" <<< "$list" || printf '%s\n' "$list"; } | sed -n 1p; exit ;;
   next)
     list=$(images "$walls/$theme"); [[ -n "$list" ]] || die "No wallpapers for $theme yet. Try: ol-wall get"
     img=$(awk -v c="$(cat "$state/wall" 2>/dev/null || true)" 'NR==1{f=$0} hit{print; d=1; exit} $0==c{hit=1} END{if(!d)print f}' <<< "$list") ;;
