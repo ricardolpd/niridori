@@ -92,6 +92,16 @@ theme change.
 Terminal apps you open from the launcher, like Neovim, use Ghostty. To use another
 terminal, choose it in DMS Settings.
 
+### Wallpapers
+
+Every theme has its own folder in `Pictures/omarchy-wallpapers`, with at least one
+wallpaper that shows the main shortcuts. Switching theme switches wallpaper too, and
+brings back the last one you used with that theme. Add your own images to a theme's
+folder to see them in `ol-wall`.
+
+Super+Y shows the same folder, as long as you haven't added folders of your own in DMS
+Settings.
+
 ### Dock
 
 The dock starts with Files, Ghostty, Zen, VS Code and DMS's system monitor, leaving out
@@ -165,7 +175,7 @@ file.
 | Command | Does |
 |---|---|
 | `ol-theme [name, next, list]` | Switch theme |
-| `ol-wall [next, IMAGE, get]` | Change wallpaper; `get` downloads Omarchy 3.8's |
+| `ol-wall [next, all, IMAGE, get]` | Pick one of this theme's wallpapers, or from `all` themes; `get` downloads Omarchy 3.8's |
 | `ol-git [DIR]` | Pick a repo and open lazygit. The installer asks for your projects folder and saves it in `~/.config/omarchy-lite/projects-dir` |
 | `ol-keys [NAME, list]` | Pick or open a cheatsheet |
 | `ol-webapp add "Name" URL` | Add a web app to the launcher |

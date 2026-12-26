@@ -9,6 +9,11 @@ H=$T/home; C=$H/.config; fake=$T/fake
 mkdir -p "$fake" "$C/niri" "$C/dms" "$C/ghostty" "$H/Pictures"
 
 for c in dms systemctl code; do printf '#!/bin/sh\necho "%s $*" >> "%s/calls"\n' "$c" "$T" > "$fake/$c"; done
+# This one also remembers its wallpaper, once there is a file to keep it in
+cat >> "$fake/dms" <<EOF
+[ -e "$T/dms-wall" ] || exit 0
+case "\$3 \$4" in "wallpaper get") cat "$T/dms-wall" ;; "wallpaper set") echo "\$5" > "$T/dms-wall" ;; esac
+EOF
 # config.sh only needs these to exist
 for c in ghostty fzf; do has "$c" || printf '#!/bin/sh\n' > "$fake/$c"; done
 echo "== config.sh in a throwaway home"
@@ -34,6 +39,7 @@ check "niri config includes ours" grep -qF 'include "omarchy-lite.kdl"' "$C/niri
 check "DMS uses our theme" jq -e '.currentThemeName == "custom" and .fontScale == 1.25' "$C/dms/settings.json"
 S=$H/.local/state/dms/session.json
 check "the dock pins the apps that are installed" jq -e '.dockPins.dock == ["com.mitchellh.ghostty","zen","dms_sysmon"]' "$S"
+check "DMS starts with the theme's wallpaper" jq -e '.wallpaperPath | endswith("/tokyo-night/1-plain-cheatsheet.png")' "$S"
 check "commands are installed" test -x "$H/.local/bin/ol-theme" -a -x "$H/.local/bin/ol-zen"
 check "shell files load ours" grep -q '# omarchy-lite' "$H/.zshrc" "$H/.bashrc"
 gen=/usr/lib/systemd/user-environment-generators/30-systemd-environment-d-generator
@@ -80,6 +86,31 @@ each_theme() {
   done
 }
 check "every theme can be applied" each_theme
+W=$H/Pictures/omarchy-wallpapers; : > "$T/dms-wall"
+theme() { run "$H/.local/bin/ol-theme" "$1" >/dev/null; }
+wall_is() { [[ "$(cat "$T/dms-wall")" == "$1" ]] || { cat "$T/dms-wall"; return 1; }; }
+each_wall() {
+  local f n
+  for f in "$repo"/themes/*.json; do
+    n=$(basename "$f" .json); theme "$n"
+    [[ "$(cat "$T/dms-wall")" == "$W/$n/"* ]] || { echo "$n got $(cat "$T/dms-wall")"; return 1; }
+  done
+}
+check "every theme brings its own wallpaper" each_wall
+theme sumi-night; run "$H/.local/bin/ol-wall" "$W/sumi-night/4-koi.jpg" >/dev/null; theme nord; theme sumi-night
+check "a theme brings back the wallpaper you picked" wall_is "$W/sumi-night/4-koi.jpg"
+echo "$W/sumi-night/2-enso.jpg" > "$T/dms-wall"; theme nord; theme sumi-night
+check "also if you picked it in DMS" wall_is "$W/sumi-night/2-enso.jpg"
+touch "$H/Pictures/mine.jpg"; echo "$H/Pictures/mine.jpg" > "$T/dms-wall"; run ./config.sh >/dev/null 2>&1
+check "installing again keeps your wallpaper" wall_is "$H/Pictures/mine.jpg"
+echo "$W/sumi-night/4-koi.jpg" > "$T/dms-wall"; theme nord; echo "$W/gruvbox/1-plain-cheatsheet.png" > "$T/dms-wall"; theme gruvbox; theme nord
+check "another theme's wallpaper isn't remembered" wall_is "$W/nord/1-plain-cheatsheet.png"
+printf '#!/bin/sh\ncat > "%s/picker"; exit 130\n' "$T" > "$fake/fzf"; chmod +x "$fake/fzf"
+run "$H/.local/bin/ol-wall"
+check "ol-wall lists only this theme's wallpapers" diff "$T/picker" <(cd "$W/nord" && ls)
+run "$H/.local/bin/ol-wall" all
+check "ol-wall all lists every theme's" grep -q '^sumi-night/' "$T/picker"
+
 # Pins you chose yourself, next to another DMS setting
 cp "$S" "$T/session"; echo '{"dockPins":{"dock":["mine"]},"wallpaperPath":"/x.jpg"}' > "$S"; cp "$S" "$T/mine"
 run ./config.sh >/dev/null 2>&1
@@ -96,6 +127,7 @@ for f in .zshrc .bashrc .config/niri/config.kdl .config/ghostty/config; do check
 check "--uninstall restores the DMS settings" diff <(jq -S . "$T/before/.config/dms/settings.json") <(jq -S . "$C/dms/settings.json")
 leftovers() {
   local left
+  jq -e 'keys == ["wallpaperPath"]' "$S" >/dev/null && rm -f "$S" # wallpapers are kept
   left=$(cd "$H" && find . -type f ! -path './Pictures/*' | while read -r f; do [[ -e "$T/before/$f" ]] || echo "$f"; done |
     grep -vE '^\./\.config/(niri/(omarchy-lite-personal\.kdl|omarchy-lite\.kdl\.bak|config\.kdl\.before-omarchy-lite)|omarchy-lite/.*)$')
   [[ -z "$left" ]] || { echo "$left"; return 1; }

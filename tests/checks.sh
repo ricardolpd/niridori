@@ -28,4 +28,6 @@ theme_ok() {
   return $bad
 }
 check "every theme has the same colours, 16 terminal colours, and fits in 4096 bytes" theme_ok
+walls_ok() { local f n; for f in themes/*.json; do n=$(basename "$f" .json); compgen -G "wallpapers/$n/*-cheatsheet.*" >/dev/null || { echo "$n"; return 1; }; done; }
+check "every theme has a cheatsheet wallpaper" walls_ok
 finish

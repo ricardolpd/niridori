@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# ol-wall          pick a wallpaper (current theme's first)
+# ol-wall          pick one of the current theme's wallpapers
+# ol-wall all      pick from every theme's
 # ol-wall next     next wallpaper for the current theme
 # ol-wall IMAGE    use any image
 # ol-wall get      download the wallpapers that came with Omarchy 3.8 (80 MB)
@@ -12,7 +13,7 @@ die() { echo "$1" >&2; exit 1; }
 images() { if [[ -d "$1" ]]; then find "$1" -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) | sort; fi; }
 
 case "${1:-}" in
-  -h|--help) sed -n '2,5s/^# //p' "$0"; exit ;;
+  -h|--help) sed -n '2,6s/^# //p' "$0"; exit ;;
   get)
     command -v git >/dev/null || die "This needs git"
     tmp=$(mktemp -d)
@@ -27,12 +28,14 @@ case "${1:-}" in
   next)
     list=$(images "$walls/$theme"); [[ -n "$list" ]] || die "No wallpapers for $theme yet. Try: ol-wall get"
     img=$(awk -v c="$(cat "$state/wall" 2>/dev/null || true)" 'NR==1{f=$0} hit{print; d=1; exit} $0==c{hit=1} END{if(!d)print f}' <<< "$list") ;;
-  "")
-    all=$(images "$walls"); [[ -n "$all" ]] || die "No wallpapers yet. Try: ol-wall get"
-    rel=$( { images "$walls/$theme"; echo "$all"; } | awk '!s[$0]++' | awk -v n="$(( ${#walls} + 2 ))" '{print substr($0,n)}' | fzf --prompt='Wallpaper > ' --height=100% --reverse) || exit 0
-    img="$walls/$rel" ;;
+  ""|all)
+    from="$walls/$theme"; if [[ "${1:-}" == all ]]; then from=$walls; fi
+    all=$(images "$from"); [[ -n "$all" ]] || die "No wallpapers for $theme yet. Try: ol-wall get"
+    rel=$(awk -v n="$(( ${#from} + 2 ))" '{print substr($0,n)}' <<< "$all" | fzf --prompt='Wallpaper > ' --height=100% --reverse) || exit 0
+    img="$from/$rel" ;;
   *) img=$(readlink -f -- "$1"); [[ -f "$img" ]] || die "No such image: $1" ;;
 esac
 dms ipc call wallpaper set "$img" >/dev/null || die "Couldn't set it. Is DMS running?"
-mkdir -p "$state"; printf '%s\n' "$img" > "$state/wall"
+mkdir -p "$state/walls"; printf '%s\n' "$img" > "$state/wall"
+if [[ -n "$theme" ]]; then printf '%s\n' "$img" > "$state/walls/$theme"; fi # ol-theme brings it back
 echo "Wallpaper: $(basename "$img")"

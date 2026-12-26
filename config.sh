@@ -53,8 +53,8 @@ if [[ "${1:-}" == --uninstall ]]; then
   rmdir "$conf/dms/cheatsheets" 2>/dev/null || true
   for c in "${cmds[@]}"; do rm -f "${bin:?}/${c:?}"; done
   rm -f "${share:?}/applications/ol-webapp-"*.desktop
-  rm -f "${data:?}/themes/"*.json "${data:?}/icons/"*.png "${data:?}/shell/omarchy-lite.sh" "${data:?}/shell/starship.toml" "${data:?}/dms-before.json" "${data:?}/LICENSE" "${state:?}/theme" "${state:?}/wall"
-  rmdir "$data/themes" "$data/icons" "$data/shell" "$data" "$state" 2>/dev/null || true
+  rm -f "${data:?}/themes/"*.json "${data:?}/icons/"*.png "${data:?}/shell/omarchy-lite.sh" "${data:?}/shell/starship.toml" "${data:?}/dms-before.json" "${data:?}/LICENSE" "${state:?}/theme" "${state:?}/wall" "${state:?}/walls/"*
+  rmdir "$data/themes" "$data/icons" "$data/shell" "$data" "$state/walls" "$state" 2>/dev/null || true
   echo "Removed. Your own settings are still in niri/omarchy-lite-personal.kdl and the omarchy-lite folder in $conf, and your wallpapers in Pictures/omarchy-wallpapers. If your Ghostty config has 'theme = omarchy-lite', take that line out."
   exit
 fi
@@ -152,6 +152,14 @@ fi
 if [[ ! -s "$session" ]] || jq -e 'has("dockPins") | not' "$session" >/dev/null; then
   mkdir -p "$(dirname "$session")"; [[ -s "$session" ]] || echo '{}' > "$session"
   new=$(jq --argjson p "$(dock_pins)" '.dockPins = {dock: $p}' "$session"); printf '%s\n' "$new" > "$session"
+fi
+
+# First wallpaper, for when DMS isn't running yet and ol-theme can't set it
+if [[ $(jq -r '.wallpaperPath // ""' "$session") == "" ]]; then
+  for w in "$pics/omarchy-wallpapers/$(cat "$state/theme")"/*-cheatsheet.*; do
+    [[ -f "$w" ]] || continue
+    new=$(jq --arg w "$w" '.wallpaperPath = $w' "$session"); printf '%s\n' "$new" > "$session"; break
+  done
 fi
 
 for rc in "$HOME/.zshrc" "$HOME/.bashrc"; do
