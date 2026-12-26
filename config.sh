@@ -17,6 +17,20 @@ inc='include "omarchy-lite.kdl"'
 src='[ -f "${XDG_DATA_HOME:-$HOME/.local/share}/omarchy-lite/shell/omarchy-lite.sh" ] && . "${XDG_DATA_HOME:-$HOME/.local/share}/omarchy-lite/shell/omarchy-lite.sh" # omarchy-lite'
 cmds=(ol-theme ol-app ol-webapp ol-wall ol-keys ol-git ol-zen)
 
+session="${XDG_STATE_HOME:-$HOME/.local/state}/dms/session.json"
+
+# The dock's pinned apps, as JSON: the ones you have installed, then DMS's system monitor
+dock_pins() {
+  local app dir dirs pins=()
+  IFS=: read -ra dirs <<< "$share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+  for app in org.gnome.Nautilus com.mitchellh.ghostty zen com.microsoft.VSCode; do
+    for dir in "${dirs[@]}"; do
+      if [[ -f "$dir/applications/$app.desktop" ]]; then pins+=("$app"); break; fi
+    done
+  done
+  jq -nc '$ARGS.positional' --args "${pins[@]}" dms_sysmon
+}
+
 # Edits in place, so symlinked dotfiles stay symlinks
 drop_line() { [[ -f "$1" ]] || return 0; local t; t=$(grep -vF -- "$2" "$1" || true); printf '%s\n' "$t" > "$1"; }
 
@@ -28,6 +42,11 @@ if [[ "${1:-}" == --uninstall ]]; then
   if [[ -f "$dms" ]] && [[ $(jq -r '.customThemeFile // ""' "$dms") == *omarchy-lite-theme.json ]]; then
     old='{}'; if [[ -f "$data/dms-before.json" ]]; then old=$(cat "$data/dms-before.json"); fi
     new=$(jq --argjson o "$old" 'del(.currentThemeName,.customThemeFile,.currentThemeCategory) + $o' "$dms"); printf '%s\n' "$new" > "$dms"
+  fi
+  # The dock goes back to DMS's own pins, unless you changed it
+  if [[ -s "$session" ]] && jq -e --argjson p "$(dock_pins)" '.dockPins == {dock: $p}' "$session" >/dev/null; then
+    new=$(jq 'del(.dockPins)' "$session")
+    if [[ "$new" == '{}' ]]; then rm -f "$session"; else printf '%s\n' "$new" > "$session"; fi
   fi
   rm -f "${conf:?}/niri/omarchy-lite.kdl" "${conf:?}/dms/omarchy-lite-theme.json" "${conf:?}/ghostty/themes/omarchy-lite" "${conf:?}/environment.d/10-omarchy-lite.conf"
   for f in "$here"/config/dms/cheatsheets/*.json; do rm -f "${conf:?}/dms/cheatsheets/$(basename "$f")"; done
@@ -127,6 +146,12 @@ if [[ $(jq -r '.customThemeFile // ""' "$dms") != *omarchy-lite-theme.json ]]; t
   jq 'with_entries(select(.key|IN("currentThemeName","customThemeFile","currentThemeCategory")))' "$dms" > "$data/dms-before.json"
   new=$(jq --arg f "$conf/dms/omarchy-lite-theme.json" '.currentThemeName="custom" | .currentThemeCategory="custom" | .customThemeFile=$f' "$dms")
   printf '%s\n' "$new" > "$dms"
+fi
+
+# Dock: our pinned apps, only if you haven't changed yours
+if [[ ! -s "$session" ]] || jq -e 'has("dockPins") | not' "$session" >/dev/null; then
+  mkdir -p "$(dirname "$session")"; [[ -s "$session" ]] || echo '{}' > "$session"
+  new=$(jq --argjson p "$(dock_pins)" '.dockPins = {dock: $p}' "$session"); printf '%s\n' "$new" > "$session"
 fi
 
 for rc in "$HOME/.zshrc" "$HOME/.bashrc"; do

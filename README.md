@@ -92,6 +92,12 @@ theme change.
 Terminal apps you open from the launcher, like Neovim, use Ghostty. To use another
 terminal, choose it in DMS Settings.
 
+### Dock
+
+The dock starts with Files, Ghostty, Zen, VS Code and DMS's system monitor, leaving out
+any app you don't have. If you've already changed your pinned apps, yours are kept.
+Right-click an app in the dock to pin or unpin it.
+
 ## Tests
 
     tests/run.sh          # quick tests in a throwaway home folder, takes seconds

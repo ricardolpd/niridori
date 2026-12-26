@@ -15,8 +15,11 @@ echo "== config.sh in a throwaway home"
 has niri || { skip "real niri validation (not installed)"; printf '#!/bin/sh\n' > "$fake/niri"; }
 chmod +x "$fake"/*
 
-run() { (cd "$repo" && env -i HOME="$H" USER=tester LANG=C.UTF-8 TERM=dumb PATH="$fake:/usr/local/bin:/usr/bin:/bin" "$@" </dev/null); }
+run() { (cd "$repo" && env -i HOME="$H" XDG_DATA_DIRS="$T/share" USER=tester LANG=C.UTF-8 TERM=dumb PATH="$fake:/usr/local/bin:/usr/bin:/bin" "$@" </dev/null); }
 snapshot() { (cd "$H" && find . -type f ! -path './Pictures/*' -exec sha256sum {} + | sort -k2); }
+
+# Two of the dock's apps are installed
+mkdir -p "$T/share/applications"; touch "$T/share/applications/"{com.mitchellh.ghostty,zen}.desktop
 
 # A home that is already in use
 echo 'XDG_PICTURES_DIR="$HOME/Pictures"' > "$C/user-dirs.dirs"
@@ -29,6 +32,8 @@ cp -r "$H" "$T/before"
 check "installs" run ./config.sh
 check "niri config includes ours" grep -qF 'include "omarchy-lite.kdl"' "$C/niri/config.kdl"
 check "DMS uses our theme" jq -e '.currentThemeName == "custom" and .fontScale == 1.25' "$C/dms/settings.json"
+S=$H/.local/state/dms/session.json
+check "the dock pins the apps that are installed" jq -e '.dockPins.dock == ["com.mitchellh.ghostty","zen","dms_sysmon"]' "$S"
 check "commands are installed" test -x "$H/.local/bin/ol-theme" -a -x "$H/.local/bin/ol-zen"
 check "shell files load ours" grep -q '# omarchy-lite' "$H/.zshrc" "$H/.bashrc"
 gen=/usr/lib/systemd/user-environment-generators/30-systemd-environment-d-generator
@@ -75,6 +80,13 @@ each_theme() {
   done
 }
 check "every theme can be applied" each_theme
+# Pins you chose yourself, next to another DMS setting
+cp "$S" "$T/session"; echo '{"dockPins":{"dock":["mine"]},"wallpaperPath":"/x.jpg"}' > "$S"; cp "$S" "$T/mine"
+run ./config.sh >/dev/null 2>&1
+check "your own dock pins are kept" cmp "$T/mine" "$S"
+echo '{"wallpaperPath":"/x.jpg"}' > "$S"; run ./config.sh >/dev/null 2>&1
+check "adding the dock keeps other DMS settings" jq -e '.wallpaperPath == "/x.jpg" and (.dockPins.dock | length == 3)' "$S"
+cp "$T/session" "$S"
 check "an unknown theme is refused" not run "$H/.local/bin/ol-theme" no-such-theme
 check "an unknown option is refused" not run ./config.sh --nonsense
 
