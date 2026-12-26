@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # ./install.sh              install for your user (no sudo, no system files)
+# ./install.sh --replace-config  same, but overwrite your live copies of config/ with this folder's
 # ./install.sh --uninstall  put everything back
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -27,6 +28,8 @@ if [[ "${1:-}" == --uninstall ]]; then
     new=$(jq --argjson o "$old" 'del(.currentThemeName,.customThemeFile,.currentThemeCategory) + $o' "$dms"); printf '%s\n' "$new" > "$dms"
   fi
   rm -f "${conf:?}/niri/omarchy-lite.kdl" "${conf:?}/dms/omarchy-lite-theme.json" "${conf:?}/ghostty/themes/omarchy-lite"
+  for f in "$here"/config/dms/cheatsheets/*.json; do rm -f "${conf:?}/dms/cheatsheets/$(basename "$f")"; done
+  rmdir "$conf/dms/cheatsheets" 2>/dev/null || true
   for c in "${cmds[@]}"; do rm -f "${bin:?}/${c:?}"; done
   rm -f "${share:?}/applications/ol-webapp-"*.desktop
   rm -f "${data:?}/themes/"*.json "${data:?}/icons/"*.png "${data:?}/shell/omarchy-lite.sh" "${data:?}/shell/starship.toml" "${data:?}/dms-before.json" "${data:?}/LICENSE" "${state:?}/theme" "${state:?}/wall"
@@ -34,7 +37,8 @@ if [[ "${1:-}" == --uninstall ]]; then
   echo "Removed. Your wallpapers are still in Pictures/omarchy-wallpapers. If your Ghostty config has 'theme = omarchy-lite', take that line out."
   exit
 fi
-[[ $# -eq 0 ]] || { sed -n '2,3s/^# //p' "$0"; exit 1; }
+replace=0; if [[ "${1:-}" == --replace-config ]]; then replace=1; shift; fi
+[[ $# -eq 0 ]] || { sed -n '2,4s/^# //p' "$0"; exit 1; }
 
 missing=(); for c in niri dms jq fzf ghostty; do command -v "$c" >/dev/null || missing+=("$c"); done
 if (( ${#missing[@]} )); then echo "Install these first: ${missing[*]} (command is in README.md)" >&2; exit 1; fi
@@ -48,16 +52,37 @@ pics="$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Pictures")"
 mkdir -p "$pics/omarchy-wallpapers"; cp -r "$here/wallpapers/." "$pics/omarchy-wallpapers/"
 for c in "${cmds[@]}"; do install -m755 "$here/bin/$c" "$bin/$c"; done
 
+# Copies config/$1 into ~/.config. Your edited copy is kept unless --replace-config
+put_config() {
+  local from="$here/config/$1" to="$conf/$1"
+  if [[ ! -f "$to" ]]; then mkdir -p "$(dirname "$to")"; cp "$from" "$to"
+  elif cmp -s "$from" "$to"; then :
+  elif (( replace )); then
+    cp "$to" "$to.bak"; cp "$from" "$to"; replaced=1
+    echo "Replaced $1 (old one saved as $(basename "$to").bak)"
+  else echo "Keeping your existing $1. To use this folder's: ./install.sh --replace-config"; fi
+}
+
 # niri: one include line at the end, taken out again if niri rejects the result
-if [[ -f "$conf/niri/omarchy-lite.kdl" ]]; then echo "Keeping your existing niri/omarchy-lite.kdl"; else cp "$here/niri/omarchy-lite.kdl" "$conf/niri/"; fi
+kdl="$conf/niri/omarchy-lite.kdl"; replaced=0
+put_config niri/omarchy-lite.kdl
 if ! grep -qF "$inc" "$niri"; then
   cp "$niri" "$niri.before-omarchy-lite"
   printf '\n%s\n' "$inc" >> "$niri"
 fi
 if ! niri validate -c "$niri"; then
+  if (( replaced )); then
+    cp "$kdl.bak" "$kdl"
+    if niri validate -c "$niri" >/dev/null 2>&1; then
+      echo "niri didn't accept this folder's omarchy-lite.kdl, so I put your old one back." >&2; exit 1
+    fi
+  fi
   drop_line "$niri" "$inc"
   echo "niri didn't accept the shortcuts, so I took them out again. The rest of your config is unchanged." >&2; exit 1
 fi
+
+# DMS cheatsheets, shown with: dms ipc call keybinds toggle NAME
+for f in "$here"/config/dms/cheatsheets/*.json; do put_config "dms/cheatsheets/$(basename "$f")"; done
 
 # DMS: point it at the theme file that ol-theme writes
 "$bin/ol-theme" "$(cat "$state/theme" 2>/dev/null || echo tokyo-night)"

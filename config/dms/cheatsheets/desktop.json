@@ -1,0 +1,67 @@
+{
+  "title": "Desktop",
+  "provider": "desktop",
+  "binds": {
+    "1 Move": [
+      {"key": "Super+← →", "desc": "Window, screen"},
+      {"key": "Super+↑ ↓", "desc": "Stacked window"},
+      {"key": "Super+1–9", "desc": "Workspace"},
+      {"key": "Super+PgUp PgDn", "desc": "Next workspace"},
+      {"key": "Super+Tab", "desc": "See everything"},
+      {"key": "Alt+Tab", "desc": "Recent windows"}
+    ],
+    "2 Carry": [
+      {"key": "Super+Shift+← →", "desc": "Reorder"},
+      {"key": "Super+Shift+1–9", "desc": "To workspace"},
+      {"key": "Super+[ ]", "desc": "Stack, unstack"}
+    ],
+    "3 Window": [
+      {"key": "Super+W", "desc": "Close"},
+      {"key": "Super+F", "desc": "Full screen"},
+      {"key": "Super+Alt+F", "desc": "Full width"},
+      {"key": "Super+T", "desc": "Float"},
+      {"key": "Super+G", "desc": "Tabs"},
+      {"key": "Super+R", "desc": "Cycle widths"},
+      {"key": "Super+- =", "desc": "Narrower, wider"},
+      {"key": "Super+C", "desc": "Center"}
+    ],
+    "4 Open": [
+      {"key": "Super+Space", "desc": "Any app"},
+      {"key": "Super+Return", "desc": "Terminal"},
+      {"key": "Super+Shift+B", "desc": "Browser"},
+      {"key": "Super+Shift+F", "desc": "Files"},
+      {"key": "Super+Shift+N", "desc": "VS Code", "wall": "VS Code"},
+      {"key": "Super+Shift+J", "desc": "Jars"},
+      {"key": "Super+Shift+M", "desc": "Feishin", "wall": "Feishin"},
+      {"key": "Super+Alt+G", "desc": "Steam", "wall": "Steam"},
+      {"key": "Super+Shift+Y", "desc": "YouTube", "wall": "YouTube"},
+      {"key": "Super+Shift+Alt+G", "desc": "WhatsApp", "wall": "WhatsApp"},
+      {"key": "Super+Shift+A", "desc": "Claude", "wall": "Claude"}
+    ],
+    "5 Desktop": [
+      {"key": "Super+A", "desc": "Control center"},
+      {"key": "Super+V", "desc": "Clipboard"},
+      {"key": "Super+Y", "desc": "Wallpapers"},
+      {"key": "Super+Ctrl+A", "desc": "Sound"},
+      {"key": "Super+Mute", "desc": "Switch output"},
+      {"key": "Print", "desc": "Screenshot"}
+    ],
+    "6 Session": [
+      {"key": "Super+Alt+L", "desc": "Lock"},
+      {"key": "Super+X", "desc": "Power menu"},
+      {"key": "Super+Shift+E", "desc": "Quit niri"}
+    ],
+    "7 Shell": [
+      {"key": "ol-theme", "desc": "Pick a theme"},
+      {"key": "ol-wall", "desc": "Pick a wallpaper"},
+      {"key": "ol-webapp add", "desc": "New web app"},
+      {"key": "ff", "desc": "Find a file"},
+      {"key": "cd name", "desc": "Jump to a folder"},
+      {"key": "lg", "desc": "Lazygit"}
+    ],
+    "8 Help": [
+      {"key": "Super+Alt+/", "desc": "These keys"},
+      {"key": "Super+/", "desc": "Neovim keys", "wall": "Neovim keys"}
+    ]
+  }
+}
