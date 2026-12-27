@@ -37,6 +37,9 @@ use that name. Its commands start with `nd-`. They used to start with `ol-`, and
 - **Neovim config** (no `~/.config/nvim`): my
   [LazyVim setup](https://github.com/ricardolpd/nvim-config). The first time you open
   `nvim`, give it a minute to download its plugins.
+- **tmux config** (`~/.config/tmux/tmux.conf`): mouse scrolling, splits that open in
+  the same folder, colours from your theme, and Ctrl+h j k l to move between tmux panes
+  and Neovim splits alike. `nd-keys tmux` shows the keys.
 
 `./config.sh --uninstall` leaves both in place.
 
@@ -203,6 +206,7 @@ file.
 | `wta`, `wtd` | Add or delete a git worktree (Omarchy's `ga`, `gd`) |
 | `fip`, `dip`, `lip` | Start, stop, list SSH port forwards |
 | `tdl COMMAND` | tmux layout: editor, command, shell |
+| `nd-project [DIR]` | Pick a repo and open its tmux session: nvim in window 1, a shell in 2. Also Ctrl+b f inside tmux |
 
 To keep your own prompt, put `export ND_PROMPT=0` above the omarchy-lite line in
 `~/.zshrc`.

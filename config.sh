@@ -15,7 +15,7 @@ niri="$conf/niri/config.kdl"
 dms="$conf/dms/settings.json"
 inc='include "omarchy-lite.kdl"'
 src='[ -f "${XDG_DATA_HOME:-$HOME/.local/share}/omarchy-lite/shell/omarchy-lite.sh" ] && . "${XDG_DATA_HOME:-$HOME/.local/share}/omarchy-lite/shell/omarchy-lite.sh" # omarchy-lite'
-cmds=(nd-theme nd-app nd-webapp nd-wall nd-keys nd-git nd-zen)
+cmds=(nd-theme nd-app nd-webapp nd-wall nd-keys nd-git nd-zen nd-project)
 
 session="${XDG_STATE_HOME:-$HOME/.local/state}/dms/session.json"
 
@@ -58,6 +58,7 @@ if [[ "${1:-}" == --uninstall ]]; then
   rm -f "${conf:?}/niri/omarchy-lite.kdl" "${conf:?}/dms/omarchy-lite-theme.json" "${conf:?}/ghostty/themes/omarchy-lite" "${conf:?}/environment.d/10-omarchy-lite.conf"
   for f in "$here"/config/dms/cheatsheets/*.json; do rm -f "${conf:?}/dms/cheatsheets/$(basename "$f")"; done
   rmdir "$conf/dms/cheatsheets" 2>/dev/null || true
+  if cmp -s "$here/config/tmux/tmux.conf" "$conf/tmux/tmux.conf"; then rm -f "${conf:?}/tmux/tmux.conf"; rmdir "$conf/tmux" 2>/dev/null || true; fi
   for c in "${cmds[@]}"; do rm -f "${bin:?}/${c:?}" "${bin:?}/ol-${c#nd-}"; done
   rm -f "${share:?}/applications/"{nd,ol}-webapp-*.desktop
   rm -f "${data:?}/themes/"*.json "${data:?}/icons/"*.png "${data:?}/shell/omarchy-lite.sh" "${data:?}/shell/starship.toml" "${data:?}/dms-before.json" "${data:?}/power-added" "${data:?}/LICENSE" "${data:?}/cheatsheets.py" "${state:?}/theme" "${state:?}/wall" "${state:?}/walls/"*
@@ -155,6 +156,10 @@ put_config environment.d/10-omarchy-lite.conf
 
 # DMS cheatsheets, shown with: dms ipc call keybinds toggle NAME
 for f in "$here"/config/dms/cheatsheets/*.json; do put_config "dms/cheatsheets/$(basename "$f")"; done
+
+# tmux that works with nvim (the same file as riftdori's, on the Mac). A ~/.tmux.conf would win over it
+put_config tmux/tmux.conf
+if [[ -f "$HOME/.tmux.conf" ]]; then echo "You have a ~/.tmux.conf, which tmux reads instead of ~/.config/tmux/tmux.conf"; fi
 
 # DMS: point it at the theme file that nd-theme writes
 "$bin/nd-theme" "$(cat "$state/theme" 2>/dev/null || echo tokyo-night)"
