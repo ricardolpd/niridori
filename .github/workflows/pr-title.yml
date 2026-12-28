@@ -12,6 +12,10 @@ jobs:
       - env:
           TITLE: ${{ github.event.pull_request.title }}
         run: |
+          if (( ${#TITLE} > 100 )); then
+            echo "::error::The pull request title is ${#TITLE} characters long. The most is 100"
+            exit 1
+          fi
           types='feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert'
           # The second form is what GitHub's Revert button writes
           if [[ "$TITLE" =~ ^($types)(\([a-z0-9._/-]+\))?!?:\ [^\ ] || "$TITLE" =~ ^Revert\ \" ]]; then

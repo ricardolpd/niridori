@@ -147,8 +147,8 @@ Contributions are welcome:
    `tests/run.sh all` too.
 3. Open a pull request saying what it changes and why.
    The title has to be a [conventional commit](https://www.conventionalcommits.org), like
-   `feat: add a theme` or `fix(tmux): keep the colours`, because it becomes the commit on
-   `main`. A check enforces this.
+   `feat: add a theme` or `fix(tmux): keep the colours`, and at most 100 characters,
+   because it becomes the commit on `main`. A check enforces this.
 
 Contributions are under the same MIT licence as the project. Only add themes or
 wallpapers whose licence allows it, and credit the author.
