@@ -59,6 +59,7 @@ if [[ "${1:-}" == --uninstall ]]; then
   for f in "$here"/config/dms/cheatsheets/*.json; do rm -f "${conf:?}/dms/cheatsheets/$(basename "$f")"; done
   rmdir "$conf/dms/cheatsheets" 2>/dev/null || true
   if cmp -s "$here/config/tmux/tmux.conf" "$conf/tmux/tmux.conf"; then rm -f "${conf:?}/tmux/tmux.conf"; rmdir "$conf/tmux" 2>/dev/null || true; fi
+  if cmp -s "$here/config/lazygit/config.yml" "$conf/lazygit/config.yml"; then rm -f "${conf:?}/lazygit/config.yml"; rmdir "$conf/lazygit" 2>/dev/null || true; fi
   for c in "${cmds[@]}"; do rm -f "${bin:?}/${c:?}" "${bin:?}/ol-${c#nd-}"; done
   rm -f "${share:?}/applications/"{nd,ol}-webapp-*.desktop
   rm -f "${data:?}/themes/"*.json "${data:?}/icons/"*.png "${data:?}/shell/omarchy-lite.sh" "${data:?}/shell/starship.toml" "${data:?}/dms-before.json" "${data:?}/power-added" "${data:?}/LICENSE" "${data:?}/cheatsheets.py" "${state:?}/theme" "${state:?}/wall" "${state:?}/walls/"*
@@ -160,6 +161,10 @@ for f in "$here"/config/dms/cheatsheets/*.json; do put_config "dms/cheatsheets/$
 # tmux that works with nvim (the same file as riftdori's, on the Mac). A ~/.tmux.conf would win over it
 put_config tmux/tmux.conf
 if [[ -f "$HOME/.tmux.conf" ]]; then echo "You have a ~/.tmux.conf, which tmux reads instead of ~/.config/tmux/tmux.conf"; fi
+
+# lazygit: whole-file diffs, coloured by delta. Only if you have no settings yet, as lazygit edits this file itself
+lg="$conf/lazygit/config.yml"
+if [[ ! -s "$lg" ]]; then mkdir -p "$conf/lazygit"; cp "$here/config/lazygit/config.yml" "$lg"; fi
 
 # DMS: point it at the theme file that nd-theme writes
 "$bin/nd-theme" "$(cat "$state/theme" 2>/dev/null || echo tokyo-night)"

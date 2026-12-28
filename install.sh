@@ -8,7 +8,7 @@ if [[ $# -gt 0 ]]; then exec "$here/config.sh" "$@"; fi
 if (( EUID == 0 )); then echo "Run this as your normal user, it calls sudo itself" >&2; exit 1; fi
 
 # In both distros' own repos, under the same name
-common=(niri ghostty git jq fzf bat eza zoxide ripgrep starship tmux neovim lazygit btop gum
+common=(niri ghostty git jq fzf bat eza zoxide ripgrep starship tmux neovim lazygit git-delta btop gum
   fastfetch cava matugen upower imagemagick xdg-desktop-portal-gnome xdg-desktop-portal-gtk
   zsh curl unzip npm tree-sitter-cli) # the last four are for Neovim's language tools
 extra=()

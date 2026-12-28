@@ -9,7 +9,7 @@ fi
 echo "  ok    ./install.sh"
 grep -a 'Not installed, so' ~/log
 
-for c in niri dms ghostty jq fzf eza zoxide rg starship tmux nvim lazygit btop gum fastfetch cava matugen upower zsh curl npm git; do
+for c in niri dms ghostty jq fzf eza zoxide rg starship tmux nvim lazygit delta btop gum fastfetch cava matugen upower zsh curl npm git; do
   check "$c is installed" has "$c"
 done
 check "bat is installed" eval 'has bat || has batcat'

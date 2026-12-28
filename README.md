@@ -40,8 +40,10 @@ use that name. Its commands start with `nd-`. They used to start with `ol-`, and
 - **tmux config** (`~/.config/tmux/tmux.conf`): mouse scrolling, splits that open in
   the same folder, colours from your theme, and Ctrl+h j k l to move between tmux panes
   and Neovim splits alike. `nd-keys tmux` shows the keys.
+- **lazygit config** (`~/.config/lazygit/config.yml`), if you have none: diffs show
+  the whole file, with colours and line numbers from delta.
 
-`./config.sh --uninstall` leaves both in place.
+`./config.sh --uninstall` leaves Oh My Zsh and the Neovim config in place.
 
 ### config.sh
 
