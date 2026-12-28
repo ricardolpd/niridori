@@ -1,0 +1,26 @@
+name: PR title
+# Pull requests are squashed, so the title becomes the commit on main
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+permissions: {}
+jobs:
+  conventional-commit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if (( ${#TITLE} > 100 )); then
+            echo "::error::The pull request title is ${#TITLE} characters long. The most is 100"
+            exit 1
+          fi
+          types='feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert'
+          # The second form is what GitHub's Revert button writes
+          if [[ "$TITLE" =~ ^($types)(\([a-z0-9._/-]+\))?!?:\ [^\ ] || "$TITLE" =~ ^Revert\ \" ]]; then
+            echo "The title is fine"
+          else
+            echo "::error::The pull request title must be a conventional commit, like 'feat: add a theme' or 'fix(tmux): keep the colours'. Types: ${types//|/, }"
+            exit 1
+          fi
