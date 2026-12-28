@@ -16,6 +16,10 @@ For Arch (CachyOS) and Ubuntu 26.04 or later:
 It installs the packages (this part asks for sudo), then sets everything up. If
 DMS asks, choose niri and ghostty. Then log out and pick Niri on the login screen.
 
+Every merge to `main` is a [release](https://github.com/ricardolpd/niridori/releases), with
+what changed. To update, run `git pull` and `./config.sh`. If something breaks, go back
+with `git switch --detach v0.1.0` (the version you want) and `./config.sh`.
+
 On Ubuntu, niri and DMS come from the DMS project's own PPA. lazydocker, wiremix
 and bluetui aren't in Ubuntu's repos, so install them from their own sites if you
 want them; Super+A has sound and Bluetooth without them. On both systems, k9s,

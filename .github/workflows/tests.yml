@@ -26,3 +26,25 @@ jobs:
         with:
           persist-credentials: false
       - run: tests/run.sh
+  # Every merge to main is a release: a feat or a breaking change is 0.X.0, anything else is 0.x.X
+  release:
+    needs: [ubuntu, arch]
+    if: github.event_name == 'push' && github.repository == 'ricardolpd/niridori'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency: release
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          last=$(gh release list --json tagName,isLatest --jq '.[] | select(.isLatest).tagName')
+          IFS=. read -r major minor patch <<< "${last#v}"
+          title=${MESSAGE%%$'\n'*}
+          if [[ -z "$last" ]]; then new=v0.1.0
+          elif [[ "$title" =~ ^(feat(\([^\)]*\))?|[a-z]+(\([^\)]*\))?!): ]]; then new=v$major.$((minor + 1)).0
+          else new=v$major.$minor.$((patch + 1)); fi
+          gh release create "$new" --target "$GITHUB_SHA" --title "$new" --generate-notes
