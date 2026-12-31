@@ -35,7 +35,7 @@
       {"key": "yy", "desc": "Copy line"},
       {"key": "p", "desc": "Paste"}
     ],
-    "5 Comment (same keys again to uncomment)": [
+    "5 Comment/Uncomment": [
       {"key": "gcc", "desc": "Current line"},
       {"key": "3gcc", "desc": "3 lines, from the cursor down"},
       {"key": "V, j / k, then gc", "desc": "Selected lines"},
