@@ -16,6 +16,10 @@ For Arch (CachyOS) and Ubuntu 26.04 or later:
 It installs the packages (this part asks for sudo), then sets everything up. If
 DMS asks, choose niri and ghostty. Then log out and pick Niri on the login screen.
 
+Every merge to `main` is a [release](https://github.com/ricardolpd/niridori/releases), with
+what changed. To update, run `git pull` and `./config.sh`. If something breaks, go back
+with `git switch --detach v0.1.0` (the version you want) and `./config.sh`.
+
 On Ubuntu, niri and DMS come from the DMS project's own PPA. lazydocker, wiremix
 and bluetui aren't in Ubuntu's repos, so install them from their own sites if you
 want them; Super+A has sound and Bluetooth without them. On both systems, k9s,
@@ -29,8 +33,9 @@ use that name. Its commands start with `nd-`. They used to start with `ol-`, and
 
 `install.sh` also adds these, each only if you don't have it yet:
 
-- **Oh My Zsh** (no `~/.oh-my-zsh`), with zsh-autosuggestions, zsh-syntax-highlighting,
-  fast-syntax-highlighting and zsh-autocomplete. An existing `.zshrc` is left alone, and
+- **Oh My Zsh** (no `~/.oh-my-zsh`), with zsh-autosuggestions,
+  fast-syntax-highlighting, zsh-autocomplete, and its own git, podman, kubectl and docker
+  plugins. An existing `.zshrc` is left alone, and
   you get the lines to add. New terminals open with fastfetch; delete
   `~/.oh-my-zsh/custom/fastfetch.zsh` to stop that. It then asks whether to make zsh
   your default shell.
@@ -40,8 +45,10 @@ use that name. Its commands start with `nd-`. They used to start with `ol-`, and
 - **tmux config** (`~/.config/tmux/tmux.conf`): mouse scrolling, splits that open in
   the same folder, colours from your theme, and Ctrl+h j k l to move between tmux panes
   and Neovim splits alike. `nd-keys tmux` shows the keys.
+- **lazygit config** (`~/.config/lazygit/config.yml`), if you have none: diffs show
+  the whole file, with colours and line numbers from delta.
 
-`./config.sh --uninstall` leaves both in place.
+`./config.sh --uninstall` leaves Oh My Zsh and the Neovim config in place.
 
 ### config.sh
 
@@ -144,6 +151,9 @@ Contributions are welcome:
 2. Make your change and run `tests/run.sh`. If you changed `install.sh`, run
    `tests/run.sh all` too.
 3. Open a pull request saying what it changes and why.
+   The title has to be a [conventional commit](https://www.conventionalcommits.org), like
+   `feat: add a theme` or `fix(tmux): keep the colours`, and at most 100 characters,
+   because it becomes the commit on `main`. A check enforces this.
 
 Contributions are under the same MIT licence as the project. Only add themes or
 wallpapers whose licence allows it, and credit the author.

@@ -8,7 +8,7 @@ if [[ $# -gt 0 ]]; then exec "$here/config.sh" "$@"; fi
 if (( EUID == 0 )); then echo "Run this as your normal user, it calls sudo itself" >&2; exit 1; fi
 
 # In both distros' own repos, under the same name
-common=(niri ghostty git jq fzf bat eza zoxide ripgrep starship tmux neovim lazygit btop gum
+common=(niri ghostty git jq fzf bat eza zoxide ripgrep starship tmux neovim lazygit git-delta btop gum
   fastfetch cava matugen upower imagemagick xdg-desktop-portal-gnome xdg-desktop-portal-gtk
   zsh curl unzip npm tree-sitter-cli) # the last four are for Neovim's language tools
 extra=()
@@ -45,8 +45,8 @@ fi
 
 # Oh My Zsh with its plugins, only if there is none yet. Built aside, so a failed download leaves nothing half done
 omz="$HOME/.oh-my-zsh"; rc="$HOME/.zshrc"
-plugins=(zsh-users/zsh-autosuggestions zsh-users/zsh-syntax-highlighting
-  zdharma-continuum/fast-syntax-highlighting marlonrichert/zsh-autocomplete)
+# Only one syntax highlighter: zsh-syntax-highlighting and the fast one get in each other's way
+plugins=(zsh-users/zsh-autosuggestions zdharma-continuum/fast-syntax-highlighting marlonrichert/zsh-autocomplete)
 if [[ ! -e "$omz" ]]; then
   echo "Installing Oh My Zsh"
   tmp=$(mktemp -d "$HOME/.oh-my-zsh.XXXXXX"); trap 'rm -rf "$tmp"' EXIT
@@ -54,7 +54,8 @@ if [[ ! -e "$omz" ]]; then
   for p in "${plugins[@]}"; do git clone -q --depth 1 "https://github.com/$p.git" "$tmp/omz/custom/plugins/${p#*/}"; done
   cp "$here/config/omz/fastfetch.zsh" "$tmp/omz/custom/"
   mv "$tmp/omz" "$omz"
-  line="plugins=(git ${plugins[*]#*/})"
+  # The first four come with Oh My Zsh, and do nothing if their tool isn't installed
+  line="plugins=(git podman kubectl docker ${plugins[*]#*/})"
   if [[ ! -e "$rc" ]]; then
     sed "s/^plugins=(git)$/$line/" "$omz/templates/zshrc.zsh-template" > "$rc"
     # Ubuntu's own completion setup gets in the way of zsh-autocomplete

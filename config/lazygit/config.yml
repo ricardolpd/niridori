@@ -1,0 +1,7 @@
+git:
+  # Show the whole file, not just the changed lines
+  diffContextSize: 99999
+  # Ubuntu's lazygit only knows these names. Newer ones rename them to diffRenderers themselves
+  pagers:
+    - pager: delta --dark --paging=never --line-numbers
+      colorArg: always
