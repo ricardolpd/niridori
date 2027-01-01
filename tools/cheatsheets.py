@@ -7,7 +7,7 @@ Sumi Night's are drawn on its artwork, every other theme's on its background col
 
 The keys come from config/dms/cheatsheets/desktop.json, which is also the pop-up
 on Super+Alt+/. A bind's "wall" is its wallpaper text, if that isn't just "desc"
-in lower case; null leaves it off the wallpaper. After an edit: run this, then ./config.sh --replace-config.
+in lower case; null leaves it off the wallpaper. After an edit: run this, then ./config.sh --cheatsheets.
 Needs ImageMagick (magick), and looks best with JetBrains Mono.
 """
 import json

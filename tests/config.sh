@@ -75,6 +75,18 @@ check "a second install changes nothing" diff "$T/first" "$T/second"
 echo '// my edit' >> "$C/niri/omarchy-lite.kdl"; echo '// my edit' >> "$C/niri/omarchy-lite-personal.kdl"
 run ./config.sh >/dev/null 2>&1
 check "keeps your edits" grep -q 'my edit' "$C/niri/omarchy-lite.kdl"
+K=$C/dms/cheatsheets; W1=$H/Pictures/omarchy-wallpapers/nord/1-plain-cheatsheet.png
+echo '{"title":"my edit"}' > "$K/nvim.json"; echo '{"title":"mine"}' > "$K/mine.json"; rm "$K/tmux.json"; echo old > "$W1"
+cp "$C/niri/omarchy-lite.kdl" "$T/kdl"; cp "$C/tmux/tmux.conf" "$T/tmux"; echo '# my edit' >> "$C/tmux/tmux.conf"
+check "--cheatsheets runs" run ./config.sh --cheatsheets
+check "--cheatsheets updates yours" cmp "$repo/config/dms/cheatsheets/nvim.json" "$K/nvim.json"
+check "--cheatsheets adds new ones" test -f "$K/tmux.json"
+check "--cheatsheets saves yours as .bak" grep -q 'my edit' "$K/nvim.json.bak"
+check "--cheatsheets keeps the ones you made" grep -q mine "$K/mine.json"
+check "--cheatsheets updates the wallpapers that show them" cmp "$repo/wallpapers/nord/1-plain-cheatsheet.png" "$W1"
+check "--cheatsheets leaves niri alone" cmp "$T/kdl" "$C/niri/omarchy-lite.kdl"
+check "--cheatsheets leaves tmux alone" grep -q 'my edit' "$C/tmux/tmux.conf"
+mv "$T/tmux" "$C/tmux/tmux.conf"; rm "$K/mine.json" "$K/nvim.json.bak"
 check "--replace-config runs" run ./config.sh --replace-config
 check "--replace-config puts ours back" cmp "$repo/config/niri/omarchy-lite.kdl" "$C/niri/omarchy-lite.kdl"
 check "--replace-config saves yours as .bak" grep -q 'my edit' "$C/niri/omarchy-lite.kdl.bak"

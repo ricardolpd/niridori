@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ./install.sh   install the packages (Arch or Ubuntu, asks for sudo), Oh My Zsh and a Neovim config if missing, then run ./config.sh
-# Any option goes straight to config.sh without installing packages: --replace-config, --zen-setup, --vscode-setup, --uninstall
+# Any option goes straight to config.sh without installing packages: --replace-config, --cheatsheets, --zen-setup, --vscode-setup, --uninstall
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 if [[ "${1:-}" == -h || "${1:-}" == --help ]]; then sed -n '2,3s/^# //p' "$0"; exit; fi
