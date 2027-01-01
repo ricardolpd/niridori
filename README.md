@@ -162,7 +162,7 @@ wallpapers whose licence allows it, and credit the author.
 
 | Keys | Does |
 |---|---|
-| Super+/ | Pick a cheatsheet: desktop, kubectl, Neovim (LazyVim), all niri keys |
+| Super+/ | Pick a cheatsheet: desktop, kubectl, Neovim (LazyVim), Neovim + TypeScript, Neovim + DiffBandit, all niri keys |
 | Super+Alt+/ | Desktop cheatsheet, the same list as on the wallpapers |
 | Super+Return / Space | Terminal / app launcher |
 | Super+Left, Right | Next window, carrying on to the next screen |
