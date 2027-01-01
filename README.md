@@ -59,6 +59,7 @@ for your user, without sudo. After changing something here, `config.sh` is the o
 |---|---|
 | `./config.sh` | Sets everything up. Keeps your live niri shortcuts and cheatsheets if they differ from this folder's |
 | `./config.sh --replace-config` | The same, but replaces those with this folder's. Each old file is saved next to it as `.bak` |
+| `./config.sh --cheatsheets` | Only updates the cheatsheets, and the wallpapers that show them. Each old cheatsheet is saved as `.bak` |
 | `./config.sh --zen-setup` | Only adds spaces, containers and link rules to Zen (see below) |
 | `./config.sh --zen-setup --dry-run` | Shows what that would add, without changing Zen |
 | `./config.sh --zen-setup --profile DIR` | Uses that Zen profile instead of the default one |
@@ -187,12 +188,12 @@ To change the shared keys, edit `config/niri/omarchy-lite.kdl` in this folder, t
 as `omarchy-lite.kdl.bak`. Plain `./config.sh` never overwrites the live file.
 
 Pop-up cheatsheets are the JSON files in `config/dms/cheatsheets/`. Add another
-there, install it the same way, and Super+/ lists it. For one of your own, put it
+there, run `./config.sh --cheatsheets`, and Super+/ lists it. For one of your own, put it
 straight in `~/.config/dms/cheatsheets/`.
 
 The cheatsheet wallpapers are drawn from `desktop.json` in that folder. After
 editing it, run `python3 tools/cheatsheets.py`, then
-`./config.sh --replace-config`.
+`./config.sh --cheatsheets`.
 
 For a US Mac keyboard, or another layout, use the `input` block in your personal
 file.

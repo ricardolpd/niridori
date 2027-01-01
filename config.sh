@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # ./config.sh              install for your user (no sudo, no system files)
 # ./config.sh --replace-config  same, but overwrite your live copies of config/ with this folder's
+# ./config.sh --cheatsheets  only update the cheatsheets, and the wallpapers that show them
 # ./config.sh --zen-setup  add spaces, containers and link rules to Zen (close Zen first)
 # ./config.sh --vscode-setup  let VS Code follow the theme
 # ./config.sh --uninstall  put everything back
@@ -67,6 +68,34 @@ if [[ "${1:-}" == --uninstall ]]; then
   echo "Removed. Your own settings are still in niri/omarchy-lite-personal.kdl and the omarchy-lite folder in $conf, and your wallpapers in Pictures/omarchy-wallpapers. If your Ghostty config has 'theme = omarchy-lite', take that line out."
   exit
 fi
+# Copies config/$1 into ~/.config. Your edited copy is kept unless --replace-config or --cheatsheets
+replace=0; replaced=0
+put_config() {
+  local from="$here/config/$1" to="$conf/$1"
+  if [[ ! -f "$to" ]]; then mkdir -p "$(dirname "$to")"; cp "$from" "$to"
+  elif cmp -s "$from" "$to"; then :
+  elif (( replace )); then
+    cp "$to" "$to.bak"; cp "$from" "$to"; replaced=1
+    echo "Replaced $1 (old one saved as $(basename "$to").bak)"
+  else
+    local flag=--replace-config; if [[ "$1" == dms/cheatsheets/* ]]; then flag=--cheatsheets; fi
+    echo "Keeping your existing $1. To use this folder's: ./config.sh $flag"
+  fi
+}
+
+# DMS cheatsheets, shown with: dms ipc call keybinds toggle NAME
+put_cheatsheets() { local f; for f in "$here"/config/dms/cheatsheets/*.json; do put_config "dms/cheatsheets/$(basename "$f")"; done; }
+
+if [[ "${1:-}" == --cheatsheets && $# -eq 1 ]]; then
+  replace=1; put_cheatsheets
+  # The wallpapers that show the desktop one
+  pics="$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Pictures")/omarchy-wallpapers"
+  for f in "$here"/wallpapers/*/*-cheatsheet.*; do
+    to="$pics/$(basename "$(dirname "$f")")"; mkdir -p "$to"; cp "$f" "$to/"
+  done
+  echo "Cheatsheets are up to date. Press Super+/ to see them."
+  exit
+fi
 if [[ "${1:-}" == --zen-setup ]]; then
   shift; zen="$conf/omarchy-lite/zen.json"
   if [[ ! -e "$zen" ]]; then
@@ -93,8 +122,8 @@ if [[ "${1:-}" == --vscode-setup ]]; then
   echo "In VS Code, press Ctrl+K Ctrl+T and choose 'Dynamic Base16 DankShell'. You only do this once."
   exit
 fi
-replace=0; if [[ "${1:-}" == --replace-config ]]; then replace=1; shift; fi
-[[ $# -eq 0 ]] || { sed -n '2,6s/^# //p' "$0"; exit 1; }
+if [[ "${1:-}" == --replace-config ]]; then replace=1; shift; fi
+[[ $# -eq 0 ]] || { sed -n '2,7s/^# //p' "$0"; exit 1; }
 
 missing=(); for c in niri dms jq fzf ghostty; do command -v "$c" >/dev/null || missing+=("$c"); done
 if (( ${#missing[@]} )); then echo "Install these first: ${missing[*]} (./install.sh does it for you)" >&2; exit 1; fi
@@ -118,19 +147,8 @@ done
 for f in "$share"/applications/ol-webapp-*.desktop; do if [[ -f "$f" ]]; then mv "$f" "${f/ol-webapp-/nd-webapp-}"; fi; done
 for c in "${cmds[@]}"; do rm -f "${bin:?}/ol-${c#nd-}"; done
 
-# Copies config/$1 into ~/.config. Your edited copy is kept unless --replace-config
-put_config() {
-  local from="$here/config/$1" to="$conf/$1"
-  if [[ ! -f "$to" ]]; then mkdir -p "$(dirname "$to")"; cp "$from" "$to"
-  elif cmp -s "$from" "$to"; then :
-  elif (( replace )); then
-    cp "$to" "$to.bak"; cp "$from" "$to"; replaced=1
-    echo "Replaced $1 (old one saved as $(basename "$to").bak)"
-  else echo "Keeping your existing $1. To use this folder's: ./config.sh --replace-config"; fi
-}
-
 # niri: one include line at the end, taken out again if niri rejects the result
-kdl="$conf/niri/omarchy-lite.kdl"; replaced=0
+kdl="$conf/niri/omarchy-lite.kdl"
 put_config niri/omarchy-lite.kdl
 # Personal shortcuts: created once, then left alone, even by --replace-config
 mine="$conf/niri/omarchy-lite-personal.kdl"
@@ -155,8 +173,7 @@ fi
 # Makes the DMS launcher open terminal apps in Ghostty, not XTerm
 put_config environment.d/10-omarchy-lite.conf
 
-# DMS cheatsheets, shown with: dms ipc call keybinds toggle NAME
-for f in "$here"/config/dms/cheatsheets/*.json; do put_config "dms/cheatsheets/$(basename "$f")"; done
+put_cheatsheets
 
 # tmux that works with nvim (the same file as riftdori's, on the Mac). A ~/.tmux.conf would win over it
 put_config tmux/tmux.conf
