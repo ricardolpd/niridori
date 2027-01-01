@@ -63,7 +63,7 @@ if [[ "${1:-}" == --uninstall ]]; then
   if cmp -s "$here/config/lazygit/config.yml" "$conf/lazygit/config.yml"; then rm -f "${conf:?}/lazygit/config.yml"; rmdir "$conf/lazygit" 2>/dev/null || true; fi
   for c in "${cmds[@]}"; do rm -f "${bin:?}/${c:?}" "${bin:?}/ol-${c#nd-}"; done
   rm -f "${share:?}/applications/"{nd,ol}-webapp-*.desktop
-  rm -f "${data:?}/themes/"*.json "${data:?}/icons/"*.png "${data:?}/shell/omarchy-lite.sh" "${data:?}/shell/starship.toml" "${data:?}/dms-before.json" "${data:?}/power-added" "${data:?}/LICENSE" "${data:?}/cheatsheets.py" "${state:?}/theme" "${state:?}/wall" "${state:?}/walls/"*
+  rm -f "${data:?}/themes/"*.json "${data:?}/icons/"*.png "${data:?}/shell/omarchy-lite.sh" "${data:?}/shell/completions.zsh" "${data:?}/shell/starship.toml" "${data:?}/dms-before.json" "${data:?}/power-added" "${data:?}/LICENSE" "${data:?}/cheatsheets.py" "${state:?}/theme" "${state:?}/wall" "${state:?}/walls/"*
   rmdir "$data/themes" "$data/icons" "$data/shell" "$data" "$state/walls" "$state" 2>/dev/null || true
   echo "Removed. Your own settings are still in niri/omarchy-lite-personal.kdl and the omarchy-lite folder in $conf, and your wallpapers in Pictures/omarchy-wallpapers. If your Ghostty config has 'theme = omarchy-lite', take that line out."
   exit
