@@ -107,4 +107,9 @@ if [ "${ND_PROMPT:-${OL_PROMPT:-1}}" != 0 ] && command -v starship >/dev/null; t
   export STARSHIP_CONFIG="${XDG_DATA_HOME:-$HOME/.local/share}/omarchy-lite/shell/starship.toml"
   eval "$(starship init $_ol_shell)"
 fi
+
+# --- Tab completion for config.sh and the nd- commands (zsh only) ---
+if [ "$_ol_shell" = zsh ] && command -v compdef >/dev/null; then
+  . "${XDG_DATA_HOME:-$HOME/.local/share}/omarchy-lite/shell/completions.zsh"
+fi
 unset _ol_shell

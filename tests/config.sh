@@ -67,6 +67,18 @@ for s in bash zsh; do
   check "your own MANPAGER is kept in $s" pager $s 'less' MANPAGER=less
 done
 
+if has zsh; then
+  completes() { # the flags zsh offers are the ones in config.sh's help
+    local got want
+    want=$(grep -oE '^# \./config\.sh --[a-z-]+' "$repo/config.sh" | cut -d' ' -f3)
+    got=$(run env ND_PROMPT=0 zsh -fic 'autoload -Uz compinit; compinit -u -D; . ~/.local/share/omarchy-lite/shell/omarchy-lite.sh
+      [[ $_comps[config.sh] == _nd_config && $_comps[nd-theme] == _nd_theme ]] || exit 1
+      _nd_config_flags ./config.sh; for f in $flags; do echo "FLAG ${f%%:*}"; done' 2>/dev/null | sed -n 's/^FLAG //p')
+    [[ -n "$want" && "$got" == "$want" ]] || { echo "got: $got"; return 1; }
+  }
+  check "zsh completes the flags of config.sh" completes
+else skip "zsh completions (not installed)"; fi
+
 snapshot > "$T/first"
 check "installs again" run ./config.sh
 snapshot > "$T/second"

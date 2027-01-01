@@ -219,6 +219,9 @@ file.
 | `tdl COMMAND` | tmux layout: editor, command, shell |
 | `nd-project [DIR]` | Pick a repo and open its tmux session: nvim in window 1, a shell in 2. Also Ctrl+b f inside tmux |
 
+In zsh, Tab completes the options of `config.sh` and the `nd-` commands: themes,
+cheatsheets, apps and so on.
+
 To keep your own prompt, put `export ND_PROMPT=0` above the omarchy-lite line in
 `~/.zshrc`.
 

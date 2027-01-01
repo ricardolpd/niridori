@@ -8,7 +8,7 @@ echo "== Files"
 scripts=(install.sh config.sh tests/*.sh tests/container/*.sh)
 for f in bin/*; do if [[ "$(head -1 "$f")" == *bash ]]; then scripts+=("$f"); fi; done
 for f in "${scripts[@]}" shell/omarchy-lite.sh; do check "bash syntax: $f" bash -n "$f"; done
-if has zsh; then check "zsh syntax: shell/omarchy-lite.sh" zsh -n shell/omarchy-lite.sh; else skip "zsh syntax (no zsh)"; fi
+if has zsh; then for f in shell/omarchy-lite.sh shell/completions.zsh; do check "zsh syntax: $f" zsh -n "$f"; done; else skip "zsh syntax (no zsh)"; fi
 # SC2336: cp -r is fine with the cp on Linux
 if has shellcheck; then check "shellcheck" shellcheck -S warning -e SC2336 -s bash "${scripts[@]}"; else skip "shellcheck (not installed)"; fi
 
